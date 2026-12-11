@@ -1,6 +1,8 @@
 # smart-marker v3 — bug-free base + first Pro feature
 
-Branch: `feat/smart-marker-v3-cleanup` (from `trunk` @ `f88b161`).
+Branch: Phase A on `feat/smart-marker-v3-cleanup` (from `trunk` @ `f88b161`), pushed at
+`0299589` and not merged yet. Phase B on `feat/smart-marker-v3-dead-link-scanner`, branched from the
+Phase A tip `0299589` as D4 requires.
 V3-01…V3-03 were merged into trunk by PR #8 (`3b21f2a`) from the now-merged
 `feat/smart-marker-v3-pro`. V3-04 was merged into trunk by PR #9 (`f88b161`) from the now-merged
 `feat/smart-marker-v3-base`.
@@ -99,7 +101,7 @@ reads the diff before committing.
       that does not exist — rows are stacked cards — and its Tags column is never rendered. Popup and
       side panel then look identical.
 - [x] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
-- [ ] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
+- [x] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
 - [ ] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
       politeness, timeout. RED first.
 - [ ] **V3-10** — Optional host permissions: request on scan, revoke after.
@@ -157,6 +159,15 @@ reads the diff before committing.
 - V3-07 follow-up left open: no focus ring was added to the search buttons or to the side panel
   button. They keep the browser default ring, so they are not broken, but they are not on the
   project palette either.
+- Phase B started on `feat/smart-marker-v3-dead-link-scanner`, branched from the Phase A tip
+  `0299589` (Phase A is pushed but not merged).
+- V3-08 complete. New `src/shared/pro.js` exports exactly one function, `isPro(readFlag =
+  readFlagFromChromeStorage)`. Production calls `await isPro()`; the optional parameter exists only
+  so the module is testable without a `chrome` global and does not widen the contract for callers.
+  The flag key `'pro'` and the storage reader are module-private. Nothing imports `isPro` yet.
+- V3-08 gate semantics: only the literal boolean `true` unlocks Pro. Absent key, `false`, any
+  non-boolean value, a rejecting reader, a reader that throws synchronously, a non-function reader
+  and a missing `chrome` global all resolve to `false` and none of them throws.
 
 ## Verification evidence
 
@@ -216,6 +227,18 @@ reads the diff before committing.
   announcement. The writer ran a throwaway Node smoke check against a hand-rolled DOM stub outside
   the repo, which proves the renderer does not throw and emits the right elements; it proves
   nothing about layout, focus or announcement.
+- V3-08 RED: `node --test` — 27 tests, 26 pass, 1 fail. The whole new file counts as one failing
+  test because the import of `src/shared/pro.js` fails with `ERR_MODULE_NOT_FOUND` before any test
+  registers. That is a weak RED: it proves the module did not exist, not that the behaviours were
+  unwritten. The GREEN run is the real evidence.
+- V3-08 GREEN: `node --test` — 41 tests, 41 pass, 0 fail (26 baseline + 15 new). `node --check
+  src/shared/pro.js` exit 0. `isPro` is defined once and imported only by `tests/pro.test.js`; no
+  `src/` module calls it yet. No `fetch`, `XMLHttpRequest`, `WebSocket` or remote script in the
+  module. `chrome.storage` appears only inside this module.
+- V3-08 mutation check by the writer: changing `return flag === true` to `return Boolean(flag)`
+  gives 41 tests, 38 pass, 3 fail, so the strict-type gate is protected. File restored, 41 pass.
+- V3-08 **not verified:** `chrome.storage.local.get` callback behaviour against the real browser.
+  The tests assert the wiring shape against a `chrome` stub, which proves nothing about Chrome.
 
 ## Memory mirror
 
@@ -224,11 +247,11 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Open decisions added
 
-- **D5 — `storage` permission.** Now unused in code after V3-05, still declared in `manifest.json`.
-  Removing it is a permissions change, and V3-08…V3-11 (license gate, scan state) may need
-  `storage`. *Decide before the Phase A PR: remove it now, or keep it and wire it in Phase B.*
+- **D5 — `storage` permission.** **RESOLVED 2026-12-11: keep it and wire it in Phase B.** The Pro
+  flag has to persist somewhere, and `chrome.storage.local` is the only sane place in MV3 without a
+  server. The permission stops being dead in V3-08.
 
 ## Next step
 
-V3-08 — Pro gate module with a single `isPro()` interface; provider wiring deferred (blocked by D2
-only for the wiring, not for the module).
+V3-09 — dead-link scanner engine as pure logic: classification, concurrency limit, per-host
+politeness, timeout. RED first.
