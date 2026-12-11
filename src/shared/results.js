@@ -33,9 +33,13 @@ export function renderResults(bookmarks, container, options = {}) {
 
   const { hasBookmarks = true, emptyStateTips = [] } = options;
 
-  container.innerHTML = '';
+  const statusEl = ensureStatusElement(container);
+  clearRenderedChildren(container, statusEl);
 
-  if (!bookmarks || bookmarks.length === 0) {
+  const resultCount = bookmarks ? bookmarks.length : 0;
+  statusEl.textContent = resultCount === 1 ? '1 result' : `${resultCount} results`;
+
+  if (resultCount === 0) {
     container.appendChild(createEmptyState(hasBookmarks, emptyStateTips));
     return;
   }
@@ -50,26 +54,72 @@ export function renderResults(bookmarks, container, options = {}) {
 }
 
 /**
+ * Return the visually hidden live region that announces how many results were rendered.
+ *
+ * The element is created once and kept across renders: a live region that is destroyed and
+ * recreated on every search is not reliably announced, while a persistent one is.
+ *
+ * @param {HTMLElement} container
+ * @returns {HTMLElement}
+ */
+function ensureStatusElement(container) {
+  let statusEl = container.querySelector(':scope > .results-status');
+
+  if (!statusEl) {
+    statusEl = document.createElement('p');
+    statusEl.className = 'results-status';
+    statusEl.setAttribute('role', 'status');
+    container.prepend(statusEl);
+  }
+
+  return statusEl;
+}
+
+/**
+ * Remove every rendered child of the container except the persistent status element.
+ * @param {HTMLElement} container
+ * @param {HTMLElement} statusEl
+ * @returns {void}
+ */
+function clearRenderedChildren(container, statusEl) {
+  Array.from(container.children).forEach(child => {
+    if (child !== statusEl) {
+      child.remove();
+    }
+  });
+}
+
+/**
  * Build one result card.
+ *
+ * The card is a native <button type="button">, so it is focusable with Tab and Enter/Space
+ * activate it through the browser's own button behaviour — no key handler is needed and none is
+ * added, which is what keeps a keyboard activation from firing twice.
+ *
+ * The inner parts are <span> elements because a button's content model is phrasing content: a
+ * <div> inside a <button> is invalid HTML even though browsers render it. The stylesheets give
+ * each span the block-level layout the previous divs had.
+ *
  * @param {{title: string, url: string, folderName: string, folderPath: string}} bookmark
  * @returns {HTMLElement}
  */
 function createResultItem(bookmark) {
-  const resultItem = document.createElement('div');
+  const resultItem = document.createElement('button');
+  resultItem.type = 'button';
   resultItem.className = 'result-item';
-  resultItem.onclick = () => {
+  resultItem.addEventListener('click', () => {
     chrome.tabs.create({ url: bookmark.url });
-  };
+  });
 
-  const titleEl = document.createElement('div');
+  const titleEl = document.createElement('span');
   titleEl.className = 'result-title';
   titleEl.textContent = bookmark.title || 'No title';
 
-  const urlEl = document.createElement('div');
+  const urlEl = document.createElement('span');
   urlEl.className = 'result-url';
   urlEl.textContent = bookmark.url || 'No URL';
 
-  const folderEl = document.createElement('div');
+  const folderEl = document.createElement('span');
   folderEl.className = 'result-folder';
   folderEl.textContent = bookmark.folderName || 'No folder';
   folderEl.title = bookmark.folderPath || 'No folder';

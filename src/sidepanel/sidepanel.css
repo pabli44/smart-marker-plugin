@@ -50,6 +50,12 @@ h1 {
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
+/* Keyboard focus ring for the search input; declared after :focus so it wins. */
+#sidepanelSearchInput:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
 #sidepanelSearchBtn {
   padding: 12px 20px;
   background: linear-gradient(135deg, #3498db, #2c3e50);
@@ -81,12 +87,21 @@ h1 {
 }
 
 .results {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .result-item {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
   background: white;
   padding: 14px;
   border-radius: 10px;
@@ -103,7 +118,28 @@ h1 {
   border-color: #3498db;
 }
 
+/* Keyboard focus ring: #2980b9 on white is 4.3:1, well above the 3:1 non-text minimum. */
+.result-item:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+/* Visually hidden live region announcing how many results were rendered. */
+.results-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .result-title {
+  display: block;
   font-weight: 600;
   font-size: 16px;
   color: #2c3e50;
@@ -113,6 +149,7 @@ h1 {
 }
 
 .result-url {
+  display: block;
   font-size: 13px;
   color: #6c757d;
   word-break: break-all;
@@ -123,6 +160,7 @@ h1 {
 }
 
 .result-folder {
+  display: block;
   font-size: 12px;
   color: #1976d2;
   font-weight: 600;

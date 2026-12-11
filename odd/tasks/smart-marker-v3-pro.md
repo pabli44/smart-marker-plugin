@@ -98,7 +98,7 @@ reads the diff before committing.
       Also delete the side panel `results-header` row (Title / URL / Folder / Tags): it labels a table
       that does not exist — rows are stacked cards — and its Tags column is never rendered. Popup and
       side panel then look identical.
-- [ ] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
+- [x] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
 - [ ] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
 - [ ] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
       politeness, timeout. RED first.
@@ -141,6 +141,22 @@ reads the diff before committing.
   found" instead of "No results found". Correct side of the distinction.
 - V3-06 dead CSS: the `results-header` row and the tag rules were removed from `sidepanel.html`,
   `sidepanel.css` **and** `popup.css` (they were dead in the popup too).
+- V3-07 complete on `feat/smart-marker-v3-cleanup`. Delegated writer; the parent read the whole
+  diff, corrected two things and re-ran the verification commands before committing.
+- V3-07 writer decisions accepted: each row is a native `<button type="button">`, so Tab focus and
+  Enter/Space activation come from the browser and no key handler exists that could double-fire;
+  both search inputs and both search buttons got `aria-label="Search bookmarks"`; the results
+  container keeps a persistent `role="status"` node announcing `N results`, created once because a
+  live region destroyed and recreated on every search is not reliably announced.
+- V3-07 parent corrections: (1) the writer claimed a `<button>` may contain flow content — it may
+  not, its content model is phrasing content, so the three inner `<div>`s became `<span>`s and both
+  stylesheets now give them the block layout the divs had; (2) the search inputs kept
+  `outline: none` on `:focus` with only a border-colour change, which is a weak focus indicator, so
+  both got an explicit `:focus-visible` ring; `.results` got `position: relative` so the visually
+  hidden status node is anchored to the results box.
+- V3-07 follow-up left open: no focus ring was added to the search buttons or to the side panel
+  button. They keep the browser default ring, so they are not broken, but they are not on the
+  project palette either.
 
 ## Verification evidence
 
@@ -186,6 +202,20 @@ reads the diff before committing.
   `tag` remains anywhere in `src/`.
 - V3-06 **not verified:** rendering in a browser. The renderer is DOM code, so no test was added —
   a fake DOM would test the fake. Both views must be eyeballed in Chrome after this change.
+- V3-07: `node --test` 26 pass, 0 fail (writer and parent). `node --check` exit 0 on
+  `src/shared/results.js`, `src/popup/popup.js`, `src/sidepanel/sidepanel.js`. Rows are
+  `document.createElement('button')` with a single `click` listener; no `tabindex`, no `role`, no
+  `onclick`, no row key handler anywhere in `src/`. Four `aria-label="Search bookmarks"` attributes
+  exist and both placeholders are intact. `:focus-visible` rings exist for the rows and for both
+  search inputs; the only two `outline: none` declarations target the inputs' `:focus` state and are
+  overridden by the later `:focus-visible` rules. No inline style, inline script or inline event
+  handler attribute in either HTML file, so the CSP holds.
+- V3-07 contrast, measured by the parent with the WCAG relative-luminance formula: `#3498db` on
+  white is 3.15:1, `#2980b9` on white is 4.30:1. The ring uses `#2980b9`.
+- V3-07 **not verified:** focus order, the ring against a real render, and the screen-reader
+  announcement. The writer ran a throwaway Node smoke check against a hand-rolled DOM stub outside
+  the repo, which proves the renderer does not throw and emits the right elements; it proves
+  nothing about layout, focus or announcement.
 
 ## Memory mirror
 
@@ -200,4 +230,5 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-07 — accessibility: focusable rows, keyboard activation, labels, visible focus ring.
+V3-08 — Pro gate module with a single `isPro()` interface; provider wiring deferred (blocked by D2
+only for the wiring, not for the module).
