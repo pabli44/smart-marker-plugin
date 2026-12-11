@@ -18,6 +18,26 @@
     <div class="results-container">
       <div class="results" id="sidepanelResults"></div>
     </div>
+
+    <section class="scan-section" id="sidepanelScanSection" aria-labelledby="sidepanelScanHeading">
+      <h2 class="scan-heading" id="sidepanelScanHeading">Dead-link scan</h2>
+
+      <p class="scan-gate" id="sidepanelScanGate" hidden>Pro feature — not unlocked yet.</p>
+
+      <button type="button" class="scan-button" id="sidepanelScanBtn" disabled>Scan bookmarks</button>
+
+      <form class="scan-activation" id="sidepanelActivationForm" hidden novalidate>
+        <label class="scan-activation-label" for="sidepanelLicenseInput">License key</label>
+        <input class="scan-activation-input" type="text" id="sidepanelLicenseInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="scan-activation-button" id="sidepanelActivateBtn">Activate</button>
+      </form>
+
+      <p class="scan-activation-message" id="sidepanelActivationMessage" role="status"></p>
+
+      <p class="scan-status" id="sidepanelScanStatus" role="status"></p>
+
+      <div class="scan-results" id="sidepanelScanResults" hidden></div>
+    </section>
   </div>
   <script src="../vendor/fuse.min.js"></script>
   <script type="module" src="sidepanel.js"></script>

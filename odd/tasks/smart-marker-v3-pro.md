@@ -105,7 +105,11 @@ reads the diff before committing.
 - [x] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
       politeness, timeout. RED first.
 - [x] **V3-10** — Optional host permissions: request on scan, revoke after.
-- [ ] **V3-11** — Scan UI in the side panel: progress, three buckets, explicit confirmation.
+- [x] **V3-11a** — Scan UI in the side panel, read-only half: Pro gate with the free state (disabled
+      control, honest copy, license activation form), scan with progress, three buckets. Deletes
+      nothing.
+- [ ] **V3-11b** — Scan UI, destructive half: propose deleting dead bookmarks and require an explicit
+      confirmation. Never deletes automatically, and never offers unverifiable items for deletion.
 - [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
 - [x] **V3-13** — Signed license key verification behind `isPro()`: Ed25519 signature over canonical
       payload bytes, product and validity claims, clock-rollback guard, revocation blocklist shipped
@@ -241,6 +245,28 @@ reads the diff before committing.
   real key, so **every token fails verification and `isPro()` is `false` for everyone, including in
   the browser**, until the real public key ships. The V3-08 manual check (`chrome.storage.local.set({
   pro: true })`) no longer unlocks anything.
+- V3-11 split by the parent into two work units so each stays reviewable: V3-11a (gate, activation,
+  scan, progress, buckets — read-only) and V3-11b (deletion with explicit confirmation).
+- V3-11a complete. `sidepanel.html`, `sidepanel.css` and `sidepanel.js` gained a "Dead-link scan"
+  section: a `Scan bookmarks` button, a gate paragraph, a license activation form, two persistent
+  `role="status"` regions and a results container. 673 insertions, 0 deletions.
+- V3-11a free state (option A, approved by the user): the button is present but `disabled`, with the
+  copy `Pro feature — not unlocked yet.` No price, no purchase link, no button that does nothing. The
+  activation form sits next to it with a labelled `License key` input and an `Activate` button.
+- V3-11a activation: `Activate` writes the token to `chrome.storage.local` under `license`, then
+  re-evaluates `isPro()` and re-renders. An empty or whitespace input writes nothing. The token is
+  never logged, never shown in a message and never written into the DOM. Activation grants nothing by
+  itself: only the signature verification does.
+- V3-11a scan: the click handler is a plain function that reaches `withScanHostPermissions` with no
+  `await` before it, and the gate is enforced in code as well as through the `disabled` attribute.
+  `fetch` is wrapped rather than passed unbound. Progress reads `Scanning… N of M`. Results show a
+  count for each of the three buckets and list the dead and unverifiable items with a readable
+  reason; OK items are a count only.
+- V3-11a honesty in the UI: every outcome has its own copy, including "access declined", "request
+  failed", "permissions API unavailable" and the case where host access could not be handed back.
+  Raw error messages are never rendered, so no URL or token can leak through them.
+- V3-11a known rough edge: the unverifiable list is unbounded, so a large collection renders a long
+  list. Worth capping in V3-11b or later.
 
 ## Verification evidence
 
@@ -369,6 +395,17 @@ reads the diff before committing.
   still resolve to `false`.
 - V3-13 **not verified:** verification against a real key in Chrome, and the activation flow, which
   does not exist yet (V3-11 and D6).
+- V3-11a: `node --test` 164 pass, 0 fail (baseline preserved, no tests added). `node --check
+  src/sidepanel/sidepanel.js` exit 0. `chrome.bookmarks.remove` appears nowhere in the diff or in
+  `src/`. The only `await`s in `sidepanel.js` are in the gate re-render, the activation handler and
+  the initial bookmark load — none in the scan click handler. No inline style, inline script or
+  inline event handler attribute in `sidepanel.html`, so the CSP holds. The free state contains no
+  price and no external link.
+- V3-11a **not verified:** everything visual. The writer drove the real modules through a throwaway
+  DOM stub outside the repo and saw the expected buckets, reasons and outcome copy, and one permission
+  request for three in-flight clicks; that proves the wiring, not the browser. And because
+  `PUBLIC_KEY_PLACEHOLDER` is not a real key, the enabled-button path cannot be reached manually at
+  all until the real public key ships.
 
 ## Memory mirror
 
@@ -383,7 +420,5 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-11 — the scan UI in the side panel: progress, three buckets, explicit confirmation, the disabled
-Pro control for free users (option A) and the activation input for a license key. This is the task
-that wires `isPro()` and `withScanHostPermissions()` into the extension for the first time, so it
-needs a real browser.
+V3-11b — the destructive half of the scan UI: propose deleting dead bookmarks and require an explicit
+confirmation, never automatically, and never for unverifiable items.

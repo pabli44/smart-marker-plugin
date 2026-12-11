@@ -225,3 +225,193 @@ h1 {
 .result-item {
   animation: fadeIn 0.3s ease-out;
 }
+
+/* Dead-link scan section */
+
+.scan-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 2px solid #f0f2f5;
+  padding-top: 15px;
+}
+
+/* The section toggles parts with the `hidden` attribute; flex children would otherwise keep
+   their own display value and ignore it. */
+.scan-section [hidden] {
+  display: none;
+}
+
+.scan-heading {
+  font-size: 18px;
+  margin: 0;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.scan-gate {
+  margin: 0;
+  font-size: 13px;
+  color: #6c757d;
+}
+
+.scan-button {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #3498db, #2c3e50);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.3s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.scan-button:hover:enabled {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+}
+
+.scan-button:active:enabled {
+  transform: translateY(1px);
+}
+
+.scan-button:disabled {
+  background: #cfd6dd;
+  color: #5c6873;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Keyboard focus ring: #2980b9 on white is 4.3:1, well above the 3:1 non-text minimum. */
+.scan-button:focus-visible,
+.scan-activation-button:focus-visible,
+.scan-activation-input:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+.scan-activation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scan-activation-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.scan-activation-input {
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #f9f9f9;
+}
+
+.scan-activation-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #2c3e50;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-activation-message,
+.scan-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+.scan-activation-message:empty,
+.scan-status:empty {
+  display: none;
+}
+
+.scan-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scan-bucket-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  color: #2c3e50;
+}
+
+.scan-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1976d2;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  border: 1px solid #90caf9;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.scan-bucket-note {
+  margin: 0;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.scan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scan-item {
+  background: white;
+  border: 2px solid #f0f2f5;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.scan-item-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.scan-item-url {
+  display: block;
+  font-size: 12px;
+  color: #6c757d;
+  word-break: break-all;
+  margin-bottom: 4px;
+}
+
+.scan-item-reason {
+  display: block;
+  font-size: 12px;
+  color: #2c3e50;
+}
