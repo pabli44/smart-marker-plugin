@@ -107,14 +107,28 @@ reads the diff before committing.
 - [x] **V3-10** — Optional host permissions: request on scan, revoke after.
 - [ ] **V3-11** — Scan UI in the side panel: progress, three buckets, explicit confirmation.
 - [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
+- [x] **V3-13** — Signed license key verification behind `isPro()`: Ed25519 signature over canonical
+      payload bytes, product and validity claims, clock-rollback guard, revocation blocklist shipped
+      with the extension. Pure logic, RED first. Replaces the boolean flag V3-08 stored; the
+      `isPro()` interface does not change.
 
 ## Open decisions
 
-- **D2 — License mechanism.** ExtensionPay, Paddle/Polar/Dodo with license keys, or Stripe plus a
-  small server. Chrome Web Store payments are gone since 2021-02-01. *Blocks V3-08 wiring only.*
-- **D3 — Price model.** Recommendation: one-time purchase, not subscription.
+- **D2 — License mechanism.** **RESOLVED 2026-12-11: signed offline license keys, verified in the
+  extension with Ed25519.** No database, no server, no account, no network request at verification
+  time. Consequences: the Pro code still ships inside the package and the gate stays client-side, so
+  the goal is to stop casual tampering, not to be unbreakable; the entitlement source of truth is the
+  signature, not a stored boolean; revocation travels with extension updates, so it is slow; a leaked
+  key can be shared; the license and the clock guard live in `chrome.storage.local`, never in
+  `chrome.storage.sync`. The README promise "No data is sent to external servers" survives this
+  choice, which is why the provider-hosted alternative was rejected.
+- **D3 — Price model.** Recommendation: one-time purchase, not subscription. A signed offline key
+  fits a one-time purchase; a subscription would need periodic online revalidation.
 - **D4 — Chain strategy.** **RESOLVED 2026-12-10: `stacked-to-main`.** Phase A merges to trunk first;
   Phase B branches off Phase A and merges to trunk afterwards.
+- **D6 — Who sells and delivers the keys.** Open. A merchant of record (Gumroad, Lemon Squeezy) would
+  take the tax and the email delivery; selling by hand means issuing keys and emailing them yourself.
+  *Blocks V3-12 and key issuance, not the verification module.*
 
 ## Progress
 
@@ -202,6 +216,31 @@ reads the diff before committing.
   adds the permission back without prompting". So revoking after every scan does not turn the second
   scan into a second prompt — but the docs say "usually", so V3-11 must not assume it.
 - V3-10 nothing under `src/` imports or calls the module yet; V3-11 wires it.
+- D2 resolved 2026-12-11: signed offline license keys (Ed25519), no database, no server, no network
+  at verification time. D6 opened: who sells and delivers the keys (merchant of record or by hand).
+- V3-13 complete. New pure module `src/shared/license.js` exports `LICENSE_TOKEN_PREFIX` (`SMK`),
+  `SUPPORTED_LICENSE_VERSION` (`1`) and `verifyLicenseToken(token, { publicKey, productId, blocklist,
+  now, highestVerifiedIat })`. Token format `SMK.<base64url(payloadBytes)>.<base64url(signature)>`;
+  the signature covers the exact decoded payload bytes and the verifier never re-serializes a parsed
+  object. Claims are `v`, `pid`, `iat`, optional `exp` and optional `oid`; no buyer email, and no
+  token or payload is ever logged.
+- V3-13 `pro.js` keeps its single consumer-facing export `isPro()`. Storage shape changed from the
+  V3-08 boolean to `license` plus `licenseHighestIat` in `chrome.storage.local`, never `sync`. No
+  migration: the V3-08 flag never reached a user.
+- V3-13 rejection reasons: `missing-token`, `malformed-token`, `bad-prefix`, `bad-encoding`,
+  `bad-signature`, `bad-payload`, `unsupported-version`, `product-mismatch`, `expired`, `revoked`,
+  `clock-rollback`, `invalid-clock-guard`, `invalid-config`, `crypto-unavailable`,
+  `internal-error`. The signature is verified **before** any claim is parsed, so nothing from an
+  unsigned payload is ever trusted. Nothing throws.
+- V3-13 clock guard: `licenseHighestIat` is raised only after an accepted verification and only
+  upwards; a rejected token never writes. A failed storage write after an accepted verification does
+  not revoke Pro, it only leaves the guard weaker. A corrupt stored guard fails closed.
+- V3-13 revocation: `REVOKED_ORDER_IDS` ships as an empty frozen array, so revocation only travels
+  with extension updates. That is the accepted cost of D2.
+- **V3-13 blocking fact for any manual Pro test:** `PUBLIC_KEY_PLACEHOLDER` in `pro.js` is not a
+  real key, so **every token fails verification and `isPro()` is `false` for everyone, including in
+  the browser**, until the real public key ships. The V3-08 manual check (`chrome.storage.local.set({
+  pro: true })`) no longer unlocks anything.
 
 ## Verification evidence
 
@@ -227,6 +266,14 @@ reads the diff before committing.
   `<style>` block remains in `popup.html`. **Not verified:** that `chrome.sidePanel.open()` actually
   opens the panel, that `chrome.windows.getCurrent()` yields a usable `windowId` from a popup, and
   that the toolbar icon still shows the popup. This needs a real browser.
+  **Verified in Chrome 2026-12-11** by the user: the panel opens from the popup button, the toolbar
+  icon still shows the popup, and the popup input is alive with zero bookmarks.
+- **Phase A exercised in Chrome 2026-12-11** by the user, all clean: extension reloads with the
+  trimmed service worker and a clean service-worker console; the side panel has no header row and
+  matches the popup; the focus ring is visible on the rows and on the search input; Tab reaches the
+  rows and Enter and Space each open exactly one tab; the two empty states read correctly; the side
+  panel button still opens the panel. The acceptance criterion "loaded in Chrome and exercised by a
+  human at least once" is now met for Phase A.
 
 - V3-05: `node --test` 26 pass, 0 fail (writer and parent). `node --check
   src/background/service-worker.js` exit 0. Search across `src/` returns no reference to
@@ -300,6 +347,28 @@ reads the diff before committing.
 - V3-10 **not verified:** the real permission prompt, the real revoke, and whether a second scan
   re-prompts. All asserted against a stub `chrome.permissions`, which proves the lifecycle shape and
   nothing about Chrome.
+- V3-13 RED: `node --test` — 129 tests, 122 pass, 7 fail (the whole new `license.test.js` plus the
+  `pro.test.js` assertions that depend on it). Unlike V3-08…V3-10 this RED is meaningful: the gate
+  tests were rewritten against the new contract before the module existed, so real assertions failed.
+- V3-13 GREEN: `node --test` — 164 tests, 164 pass, 0 fail. `node --check` exit 0 on
+  `src/shared/license.js` and `src/shared/pro.js`. No private key, seed or PEM material anywhere in
+  the repo; the only key-shaped constant is the placeholder, which cannot decode to 32 bytes and is
+  therefore rejected as `invalid-config`. No network call in either module. `isPro` is still the only
+  consumer-facing export of `pro.js`, nothing outside `pro.js` imports `license.js`, and no module
+  other than the tests calls `isPro` yet.
+- V3-13 WebCrypto Ed25519 works in this environment (Node v24.18.0): the suite generates real key
+  pairs and verifies real signatures, so verification is proven rather than mocked.
+- V3-13 mutation checks by the writer, all restored: dropping the clock guard → 161/2; raising the
+  guard before verification → 157/6; lenient base64url alphabet → 163/1; verifying a re-serialized
+  payload → 162/2. One gap disclosed honestly: dropping the explicit 64-byte signature check is
+  **not** detected, because WebCrypto rejects a wrong-length Ed25519 signature by itself; the
+  explicit check exists to keep the reason code deterministic.
+- V3-13 `tests/pro.test.js` went from 15 to 28 tests. The V3-08 boolean-flag assertions were
+  replaced by token assertions, not silently dropped: absent token, non-string stored values,
+  rejected storage reads, a throwing reader, a non-function override and the no-argument call all
+  still resolve to `false`.
+- V3-13 **not verified:** verification against a real key in Chrome, and the activation flow, which
+  does not exist yet (V3-11 and D6).
 
 ## Memory mirror
 
@@ -314,6 +383,7 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-11 — scan UI in the side panel: progress, three buckets, explicit confirmation. This is the task
+V3-11 — the scan UI in the side panel: progress, three buckets, explicit confirmation, the disabled
+Pro control for free users (option A) and the activation input for a license key. This is the task
 that wires `isPro()` and `withScanHostPermissions()` into the extension for the first time, so it
-needs a real browser to verify.
+needs a real browser.
