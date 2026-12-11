@@ -71,6 +71,13 @@ dependencies. RED before GREEN for logic; UI-only changes verified manually.
 `ask-on-risk`. Phase A (V3-01…V3-07) and Phase B (V3-08…V3-12) are the natural PR slice boundary.
 Chain strategy decided before the first PR is opened (D4).
 
+Running count on `feat/smart-marker-v3-cleanup` after V3-06 (`0fa72b7`): 219 insertions + 315
+deletions = 534 authored changed lines against trunk @ `f88b161`, 467 of them outside the task
+document. That is over the ~400 delivery budget, so the strategy applies: `ask-on-risk` with the
+chain strategy already cached (D4, `stacked-to-main`), so no new question is required. Slice
+boundary: **PR A holds `6582b3e`, `0fa72b7` and V3-07**, and merges to trunk. Phase B branches off
+Phase A and merges to trunk afterwards.
+
 ## Route
 
 Every multi-file task goes to one bounded writer; the parent re-runs the verification commands and
