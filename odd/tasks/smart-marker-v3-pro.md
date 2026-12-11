@@ -416,6 +416,13 @@ reads the diff before committing.
   still resolve to `false`.
 - V3-13 **not verified:** verification against a real key in Chrome, and the activation flow, which
   does not exist yet (V3-11 and D6).
+  **Partly verified in Chrome 2026-12-11** by the user, running the real modules in the side panel
+  console with a throwaway key pair generated in the browser: `isPro()` with the packaged placeholder
+  key → `false`; `verifyLicenseToken` on a token signed by the throwaway key → `ok: true` with the
+  expected claims; `isPro({ publicKey })` with that key and the token stored → `true`; `isPro()`
+  with the packaged placeholder again → `false`. So Ed25519 verification through WebCrypto works
+  inside Chrome, not only in Node. Still unverified: the activation form in the UI, and the enabled
+  scan path, which stays unreachable until the real public key ships.
 - V3-11a: `node --test` 164 pass, 0 fail (baseline preserved, no tests added). `node --check
   src/sidepanel/sidepanel.js` exit 0. `chrome.bookmarks.remove` appears nowhere in the diff or in
   `src/`. The only `await`s in `sidepanel.js` are in the gate re-render, the activation handler and
