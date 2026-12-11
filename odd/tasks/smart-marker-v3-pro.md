@@ -126,8 +126,14 @@ reads the diff before committing.
   key can be shared; the license and the clock guard live in `chrome.storage.local`, never in
   `chrome.storage.sync`. The README promise "No data is sent to external servers" survives this
   choice, which is why the provider-hosted alternative was rejected.
-- **D3 — Price model.** Recommendation: one-time purchase, not subscription. A signed offline key
-  fits a one-time purchase; a subscription would need periodic online revalidation.
+- **D3 — Price model.** **RESOLVED 2026-12-11: one-time payment, US$6, lifetime license.** No
+  expiry claim in the token, so `exp` stays absent. Reasons: an offline signed key has no automatic
+  renewal, so an expiring licence would mean the buyer must come back, pay again and paste a new key;
+  a lifetime licence keeps the free-state copy (`Pro feature — not unlocked yet.`) truthful, because
+  there is no "your licence expired" state to distinguish from "you never bought"; and a subscription
+  would require online revalidation, contradicting D2. At US$6 the net is about US$5.53 with Stripe
+  (2.9% + US$0.30) or US$5.30 with PayPal Checkout (3.49% + US$0.49), so the fixed fee is the reason
+  not to go lower.
 - **D4 — Chain strategy.** **RESOLVED 2026-12-10: `stacked-to-main`.** Phase A merges to trunk first;
   Phase B branches off Phase A and merges to trunk afterwards.
 - **D6 — Who sells and delivers the keys.** Open. Lemon Squeezy was ruled out on 2026-12-11: its own
@@ -495,5 +501,8 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-11b — the destructive half of the scan UI: propose deleting dead bookmarks and require an explicit
-confirmation, never automatically, and never for unverifiable items.
+V3-12 — README and store listing: free vs Pro stated plainly (now decidable: D3 is US$6 one-time,
+lifetime), seller named, terms linked. Three inputs are still missing and only the user can supply
+them: the seller identity for the listing, a terms and refund page, and the checkout link (D6).
+The real public key must also replace `PUBLIC_KEY_PLACEHOLDER` in `src/shared/pro.js` before any of
+this ships.
