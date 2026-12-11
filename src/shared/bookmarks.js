@@ -40,10 +40,8 @@ export function flattenBookmarks(bookmarksTree) {
   const bookmarks = [];
 
   function traverse(node, path = '') {
-    const currentPath = path ? `${path}/${node.title}` : node.title;
-
     if (node.url) {
-      const folderPath = currentPath;
+      const folderPath = path;
       const folderName = folderPath.split('/').pop() || 'No folder';
 
       bookmarks.push({
@@ -56,6 +54,11 @@ export function flattenBookmarks(bookmarksTree) {
     }
 
     if (node.children) {
+      // Only folders contribute a path segment; untitled folders contribute none.
+      const isFolder = !node.url && typeof node.title === 'string';
+      const segment = isFolder ? node.title : '';
+      const currentPath = segment ? (path ? `${path}/${segment}` : segment) : path;
+
       node.children.forEach(child => traverse(child, currentPath));
     }
   }
