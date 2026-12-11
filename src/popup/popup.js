@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const searchInput = document.getElementById('searchInput');
   const searchBtn = document.getElementById('searchBtn');
   const resultsContainer = document.getElementById('results');
+  const openSidePanelBtn = document.getElementById('openSidePanelBtn');
+  const sidePanelStatus = document.getElementById('sidePanelStatus');
 
   if (!searchInput) {
     console.error('❌ CRITICAL ERROR: searchInput not found in DOM');
@@ -50,12 +52,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
       console.warn('⚠️ No bookmarks saved in browser');
-      return;
+    } else {
+      fuseIndex = createSearchIndex(bookmarks);
+      displayResults(bookmarks, resultsContainer);
+      console.log('🎯 Bookmarks displayed in interface');
     }
-
-    fuseIndex = createSearchIndex(bookmarks);
-    displayResults(bookmarks, resultsContainer);
-    console.log('🎯 Bookmarks displayed in interface');
   } catch (error) {
     console.error('❌ FATAL ERROR loading bookmarks:', error);
     resultsContainer.innerHTML = `
@@ -85,6 +86,58 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   console.log('✅ Search events set up correctly');
+
+  if (!openSidePanelBtn) {
+    console.error('❌ CRITICAL ERROR: openSidePanelBtn not found in DOM');
+    return;
+  }
+
+  const showSidePanelStatus = (message, isError) => {
+    if (!sidePanelStatus) {
+      console.error('❌ CRITICAL ERROR: sidePanelStatus not found in DOM');
+      return;
+    }
+
+    sidePanelStatus.textContent = message;
+    sidePanelStatus.classList.toggle('is-error', Boolean(isError));
+    sidePanelStatus.hidden = false;
+  };
+
+  openSidePanelBtn.addEventListener('click', async () => {
+    console.log('🪟 Side panel button clicked');
+
+    if (
+      typeof chrome === 'undefined' ||
+      !chrome.sidePanel ||
+      typeof chrome.sidePanel.open !== 'function'
+    ) {
+      const message = 'Side panel is not available in this browser.';
+      console.error('❌ Side panel error:', message);
+      showSidePanelStatus(message, true);
+      return;
+    }
+
+    try {
+      const currentWindow = await chrome.windows.getCurrent();
+
+      if (!currentWindow || typeof currentWindow.id !== 'number') {
+        throw new Error('Could not resolve the current window id');
+      }
+
+      await chrome.sidePanel.open({ windowId: currentWindow.id });
+
+      console.log('✅ Side panel opened for window', currentWindow.id);
+      showSidePanelStatus('Side panel opened.', false);
+    } catch (error) {
+      console.error('❌ Side panel error:', error);
+      showSidePanelStatus(
+        `Could not open the side panel: ${error && error.message ? error.message : 'Unknown error'}`,
+        true
+      );
+    }
+  });
+
+  console.log('✅ Side panel control set up correctly');
 });
 
 /**
