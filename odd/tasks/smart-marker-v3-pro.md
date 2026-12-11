@@ -130,9 +130,12 @@ reads the diff before committing.
   fits a one-time purchase; a subscription would need periodic online revalidation.
 - **D4 — Chain strategy.** **RESOLVED 2026-12-10: `stacked-to-main`.** Phase A merges to trunk first;
   Phase B branches off Phase A and merges to trunk afterwards.
-- **D6 — Who sells and delivers the keys.** Open. A merchant of record (Gumroad, Lemon Squeezy) would
-  take the tax and the email delivery; selling by hand means issuing keys and emailing them yourself.
-  *Blocks V3-12 and key issuance, not the verification module.*
+- **D6 — Who sells and delivers the keys.** Open. Lemon Squeezy was ruled out on 2026-12-11: its own
+  docs announce a wind-down, with every store required to migrate by 2027-03-31, and new store
+  sign-ups closed on 2026-11-16. Its keys also need a network call to validate, which contradicts
+  D2. The remaining candidates are selling by hand — mint a token and email it — or a merchant of
+  record that is still operating, plus a webhook that mints. *Blocks V3-12 and key issuance, not the
+  verification module. The minting tool now exists: see `tools/issue-license.mjs`.*
 
 ## Progress
 
@@ -288,6 +291,16 @@ reads the diff before committing.
 - V3-11b list cap: 50 rendered rows per list with an honest `and N more` line, while the heading
   counts stay the real totals. The confirmation list is deliberately **not** capped: a capped list
   would understate a destructive action.
+- License issuance tool added 2026-12-11 (tooling, not a numbered task): `tools/issue-license.mjs`
+  with two modes. `--generate-key --key <path>` writes a PKCS#8 PEM Ed25519 private key with mode
+  `0600` and prints only the base64url raw public key, which is the exact value that must replace
+  `PUBLIC_KEY_PLACEHOLDER` in `src/shared/pro.js`. `--key <path> --order <id> [--expires <ISO>]
+  [--product <id>]` prints one token. The prefix and the supported version are imported from
+  `src/shared/license.js`, so issuer and verifier cannot drift on them; the base64url encoder and the
+  default product id are duplicated because `license.js` exports no encoder and `pro.js` does not
+  export `PRODUCT_ID`, and a test asserts the product id duplication cannot drift. The tool warns
+  loudly when the key path resolves inside the repository, and a new minimal `.gitignore` ignores
+  `keys/` and `*.key` as a second layer.
 
 ## Verification evidence
 
@@ -463,6 +476,11 @@ reads the diff before committing.
 - Still unverified in Chrome after these checks: every V3-11 path (the scan section, the activation
   form, the deletion confirmation), because the enabled path is unreachable while
   `PUBLIC_KEY_PLACEHOLDER` is not a real key.
+- Issuance tool: `node --test` 184 pass, 0 fail (164 baseline + 20 new). `node --check
+  tools/issue-license.mjs` exit 0. End-to-end run by the parent with a throwaway key outside the
+  repo: a minted token verifies `ok: true` with claims `v: 1`, `pid: 'smart-marker-pro'`, `iat` and
+  `oid`; against a different product id it returns `product-mismatch`; against a different public key
+  it is rejected. The throwaway key was deleted afterwards. No key material exists in the repository.
 
 ## Memory mirror
 
