@@ -1,168 +1,137 @@
 # smart-marker v3 — bug-free base + first Pro feature
 
 Branch: `feat/smart-marker-v3-pro` (from `trunk` @ `76c4446`)
-Status: planning — no source file modified yet.
 
 ## Objective
 
-Ship a v3 that (1) fixes the five defects that survived the v2 refactor, (2) proves the fixes with
-real behavioural verification instead of a syntax check, and (3) adds the first Pro feature: a
-dead-link scanner for the user's bookmarks.
+Fix the five defects that survived the v2 refactor, prove the fixes with behavioural tests, then add
+the first Pro feature: a dead-link scanner.
 
-## Problem
+## Defects
 
-The v2 refactor was merged (PR #7) with its task document marking all 10 tasks complete, while its
-own acceptance criteria were unmet and five defects survived:
+| # | Defect | Where |
+| --- | --- | --- |
+| 1 | `folderName` returns the bookmark's own title, not its folder | `src/shared/bookmarks.js` — **fixed**; duplicated copy in `src/background/service-worker.js` — deleted in V3-05 |
+| 2 | Empty query returns `[]`; `fuse.getCollection()` does not exist in Fuse 7.0.0 | `src/shared/bookmarks.js` |
+| 3 | `minMatchCharLength: 2` makes single-character queries always empty | `src/shared/bookmarks.js` |
+| 4 | `bookmarksCache` is written and never read; README advertises a warm cache | `src/background/service-worker.js`, `README.md` |
+| 5 | No `chrome.sidePanel` call, so the panel cannot be opened from the extension | manifest / UI |
 
-1. `folderName` returns the bookmark's own title instead of its folder. `src/shared/bookmarks.js:43-47`
-   builds `currentPath` including the node's title *before* the `node.url` check. Affects every row.
-   Duplicated in `src/background/service-worker.js:11-37`.
-2. Empty query returns `[]` because `fuse.getCollection()` does not exist in the vendored Fuse 7.0.0
-   (`src/shared/bookmarks.js:100-105`; 0 matches in `src/vendor/fuse.min.js`, `getIndex` exists).
-   Clearing the search box wipes the list.
-3. `minMatchCharLength: 2` (`bookmarks.js:85`) makes single-character queries always empty.
-4. The service worker writes `chrome.storage.local.bookmarksCache` but nothing ever reads it
-   (no `storage.local.get` anywhere in `src/`). README advertises a "warm cache" that does not exist.
-5. No `chrome.sidePanel` API call exists, so the registered side panel cannot be opened from the
-   extension. README implies otherwise.
-
-Root cause of the process failure: verification evidence was `node --check` (syntax only) and the
-extension was never loaded in a browser.
-
-## Why
-
-A paywall on top of a product whose headline feature silently lies is a liability. The base must be
-correct and provably verified before any Pro gate is added. The Pro feature exists to test whether
-anyone will pay for this tool at all.
+Root cause: v2 verified with `node --check` (syntax only) and never loaded the extension in a browser.
 
 ## Scope
 
-In scope:
-- Fix defects 1-5.
-- Zero-dependency behavioural test harness for the pure logic.
-- Deduplicate popup/sidepanel rendering; remove dead tag CSS and the dead message handler.
-- Accessibility pass on the result list.
-- Dead-link scanner as the first Pro feature, behind a license gate interface.
-- Honest README and store listing (free vs Pro stated plainly).
+**In:** defects 1-5, test harness, dedup of popup/sidepanel rendering, removal of dead CSS and the
+dead message handler, accessibility pass, dead-link scanner behind a license gate, honest
+README/listing.
 
-Out of scope for this slice:
-- Backup/restore and cross-browser migration (candidate second Pro feature — open decision D1).
-- Dark mode, keyboard shortcuts, Firefox, sync.
-- Any bundler, framework, or TypeScript migration.
+**Out:** backup/restore and cross-browser migration (D1 resolved: later slice), dark mode, keyboard
+shortcuts, Firefox, sync, bundler, TypeScript.
 
 ## Constraints
 
-- Manifest V3, vanilla JS ES modules, no build step. `package.json` may exist only to run
-  `node --test`; it must not introduce runtime dependencies.
-- No new required permissions in the manifest. Host access must be requested on demand
-  (`optional_host_permissions` + `chrome.permissions.request()`), and revoked after a scan.
-- Pro code must ship inside the package and be unlocked by a flag: MV3 forbids loading code from a
-  server, and the store treats it as a policy violation.
-- Never auto-delete a bookmark. Every destructive action is proposed and explicitly confirmed.
-- The extension must keep working fully for users who never pay.
+- MV3, vanilla ES modules, no build. `package.json` exists only to run `node --test`; no runtime deps.
+- No new required permissions. Host access via `optional_host_permissions` +
+  `chrome.permissions.request()`, requested on scan and revoked after.
+- Pro code ships inside the package and is unlocked by a flag (MV3 forbids remote code).
+- Never auto-delete a bookmark: every destructive action is proposed and explicitly confirmed.
+- The extension must stay fully functional for users who never pay.
 
 ## Authorized scope
 
-Fix the defects above and add the dead-link Pro feature in this repository, on this branch, with
-work-unit commits. Push, pull request and merge remain the user's decisions.
+Fix the defects and add the dead-link Pro feature in this repository, on this branch, with work-unit
+commits. Push, pull request and merge remain the user's decisions.
 
 ## Acceptance criteria
 
-- Searching, clearing the search box, and single-character queries all return correct results.
-- The folder badge and tooltip show the containing folder, never the bookmark's own title.
-- No write-only cache remains: either the cache is read, or it is deleted and the README stops
-  advertising it.
+- Search, empty query and single-character queries all return correct results.
+- Folder badge and tooltip show the containing folder, never the bookmark's own title.
+- No write-only cache remains, and the README stops advertising one.
 - The side panel is reachable from the extension UI.
-- `npm test` (or `node --test`) passes and would fail if any of defects 1-3 were reintroduced.
-- The extension loads in Chrome and the acceptance paths are exercised by a human at least once.
-- A scan classifies links into dead / unverifiable / ok without deleting anything automatically.
+- `node --test` passes and would fail if defects 1-3 were reintroduced.
+- The extension is loaded in Chrome and the acceptance paths are exercised by a human at least once.
+- A scan classifies links into dead / unverifiable / ok and deletes nothing automatically.
 
-## Applicable checks
+## Checks
 
-- `node --test` for pure logic (`src/shared/*`, scanner classification).
-- Manual load of the unpacked extension in Chrome for UI, permissions and messaging behaviour.
+`node --test` for pure logic. Manual load of the unpacked extension in Chrome for UI, permissions and
+messaging.
 
-## TDD resolution
+## TDD
 
-Mode: **on**, source: **proposed for this slice** (no prior project configuration exists; the v2
-document explicitly placed automated tests out of scope, which is what allowed the defects through).
-Runner: `node --test` (Node v24.18.0, zero dependencies).
-RED before GREEN for every logic change; UI-only changes are verified manually.
+On. Source: proposed for this slice (no prior project configuration; v2 placed automated tests out of
+scope, which is what let the defects through). Runner: `node --test`, Node v24.18.0, zero
+dependencies. RED before GREEN for logic; UI-only changes verified manually.
 
-## Delivery strategy
+## Delivery
 
-`ask-on-risk`. Forecast for the full slice exceeds ~400 authored changed lines, so the work will be
-split into PR slices at phase boundaries; the split and chain strategy are decided before the first
-PR is opened.
+`ask-on-risk`. Phase A (V3-01…V3-07) and Phase B (V3-08…V3-12) are the natural PR slice boundary.
+Chain strategy decided before the first PR is opened (D4).
 
-## Route declaration
+## Route
 
-| Task | Route | Trigger evidence |
-| --- | --- | --- |
-| V3-01 | delegated writer | 2+ non-trivial files (harness + tests) |
-| V3-02 … V3-05 | delegated writer | 2+ non-trivial files each, shared module touched |
-| V3-06 | delegated writer | 2 files (popup + sidepanel) |
-| V3-07 | inline | single-file decisions, no research |
-| V3-08 | delegated writer | new module + tests |
-| V3-09 | delegated writer | scanner engine + tests |
-| V3-10 | delegated writer | manifest + permission flow + UI |
-| V3-11 | delegated writer | sidepanel UI, several files |
-| V3-12 | delegated writer | README + listing |
+Every multi-file task goes to one bounded writer; the parent re-runs the verification commands and
+reads the diff before committing.
 
 ## Tasks
 
-- [x] **V3-01** — Test harness: `package.json` with `"test": "node --test"`, `tests/` for pure
-      modules, no runtime dependencies.
-- [x] **V3-02** — Fix `flattenBookmarks` folder path in `src/shared/bookmarks.js`; RED test first.
-      The copy in `src/background/service-worker.js` is **not** fixed here: V3-05 deletes it together
-      with the write-only cache.
-- [ ] **V3-03** — Fix empty-query behaviour and single-character queries; RED tests first.
-- [ ] **V3-04** — Side panel reachable from the popup (button + `chrome.sidePanel.open()`), keeping
-      the popup as the default action click.
-- [ ] **V3-05** — Remove the write-only cache and the dead `ERROR` message handler; correct the README.
+- [x] **V3-01** — Test harness: `package.json` with `node --test`, `tests/`, no runtime dependencies.
+- [x] **V3-02** — Fix `flattenBookmarks` folder path in `src/shared/bookmarks.js`. RED first.
+- [x] **V3-03** — Fix empty-query behaviour and single-character queries. RED first. Tests must
+      exercise the real vendored Fuse, not a fake.
+- [ ] **V3-04** — Side panel reachable from the popup (`chrome.sidePanel.open()`), popup stays the
+      default action click.
+- [ ] **V3-05** — Delete the write-only cache, its duplicated `flattenBookmarks`, and the dead
+      `ERROR` handler; correct the README.
 - [ ] **V3-06** — Extract the duplicated `displayResults` into a shared renderer; delete dead tag CSS.
-- [ ] **V3-07** — Accessibility pass: focusable rows, keyboard activation, labels, visible focus ring.
+- [ ] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
 - [ ] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
-- [ ] **V3-09** — Dead-link scanner engine as pure logic: classification rules, concurrency limit,
-      per-host politeness, timeout. RED tests first.
+- [ ] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
+      politeness, timeout. RED first.
 - [ ] **V3-10** — Optional host permissions: request on scan, revoke after.
-- [ ] **V3-11** — Scan UI in the side panel: progress, buckets, explicit confirmation for bulk actions.
-- [ ] **V3-12** — README and store listing: state free vs Pro plainly, name the seller, link terms.
+- [ ] **V3-11** — Scan UI in the side panel: progress, three buckets, explicit confirmation.
+- [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
 
 ## Open decisions
 
-- **D1 — Pro scope.** **RESOLVED 2026-12-10: dead-link cleanup only.** Backup/restore and
-  cross-browser migration move to a later slice.
-- **D2 — License mechanism.** Provider and validation shape (ExtensionPay, Paddle/Polar/Dodo with
-  license keys, or Stripe plus a small server). Chrome Web Store payments are gone since 2021-02-01
-  and there are no plans to restore them. *Blocking V3-08 wiring, not V3-01…V3-07.*
+- **D2 — License mechanism.** ExtensionPay, Paddle/Polar/Dodo with license keys, or Stripe plus a
+  small server. Chrome Web Store payments are gone since 2021-02-01. *Blocks V3-08 wiring only.*
 - **D3 — Price model.** Recommendation: one-time purchase, not subscription.
+- **D4 — Chain strategy.** **RESOLVED 2026-12-10: `stacked-to-main`.** Phase A merges to trunk first;
+  Phase B branches off Phase A and merges to trunk afterwards.
 
 ## Progress
 
-- V3-01 and V3-02 complete on `feat/smart-marker-v3-pro`. Work-unit commit recorded below.
-- Route: delegated writer for both tasks (4 files touched). Parent re-ran the verification commands
-  and read the diff before committing.
+V3-01, V3-02 (`16c3b91`) and V3-03 complete on `feat/smart-marker-v3-pro`. Delegated writer for each;
+the parent re-ran the verification commands and read the diff before committing.
 
 ## Verification evidence
 
-- V3-02 RED (before the fix): `node --test` — 10 tests, 2 pass, 8 fail. Failures showed
-  `'Bookmarks bar/Example'` instead of `'Bookmarks bar'` and `'Bookmarks bar/Dev/MDN'` instead of
-  `'Bookmarks bar/Dev'`, i.e. the bookmark title leaking into `folderPath`.
-- V3-02 GREEN (after the fix): `node --test` — 10 tests, 10 pass, 0 fail.
+- V3-02 RED: `node --test` — 10 tests, 2 pass, 8 fail (`'Bookmarks bar/Example'` instead of
+  `'Bookmarks bar'`).
+- V3-02 GREEN: `node --test` — 10 pass, 0 fail. Re-run by the parent after a readability edit.
+- V3-03 RED: `node --test` — 26 tests, 18 pass, 8 fail (empty/whitespace/undefined query returned
+  `[]`; single-character queries returned `[]`).
+- V3-03 GREEN: `node --test` — 26 pass, 0 fail. Re-run by the parent. A mutation check reintroducing
+  both defects returned to 18 pass / 8 fail, so the tests detect the regression.
 - `node --check src/shared/bookmarks.js`: exit 0.
-- Parent spot check: `node --test` re-run by the parent after a readability edit to the segment
-  expression — 10 pass, 0 fail.
-- Not verified: behaviour inside Chrome. The extension has not been loaded in a browser in this slice.
+- V3-03 design note: `minMatchCharLength` stays at `2`. Measured against the real vendored Fuse,
+  `minMatchCharLength: 1` with `ignoreLocation: false` and `threshold: 0.25` drops matches far from
+  the start of a field, so single-character queries use a deterministic case-insensitive substring
+  filter over `title`/`url`/`folderPath` and never reach Fuse. Two-or-more-character search is
+  unchanged.
+- Native risk assessment for `16c3b91` vs `76c4446`: risk `medium` (`configuration_change` on
+  `package.json`), `review_due: false`, reason `under_budget`. No review transaction started.
+- **Not verified:** behaviour inside Chrome. The extension has not been loaded in a browser. The
+  popup and sidepanel callers were read, not executed; they keep working because the public
+  signatures are unchanged and both build their index with `createSearchIndex`.
 
 ## Memory mirror
 
-Engram mirror `odd/smart-marker-v3-pro/tasks` is **pending**: Engram could not resolve a safe project
-identity from this workspace (`ambiguous project: multiple git repos found in cwd`). This file is the
-source of truth until the mirror is synchronised.
+Engram mirror `odd/smart-marker-v3-pro/tasks` is **pending**: Engram cannot resolve a safe project
+identity from this workspace (multiple git repos in cwd). This file is the source of truth.
 
 ## Next step
 
-V3-03 — fix empty-query behaviour and single-character queries, RED tests first. The vendored
-Fuse 7.0.0 has no `getCollection()`, so `searchBookmarks` needs an explicit source for the
-"no query" case.
+V3-04 — make the side panel reachable from the popup via `chrome.sidePanel.open()`, keeping the
+popup as the default action click.
