@@ -1,8 +1,9 @@
 # smart-marker v3 — bug-free base + first Pro feature
 
-Branch: `feat/smart-marker-v3-base` (from `trunk` @ `3b21f2a`).
+Branch: `feat/smart-marker-v3-cleanup` (from `trunk` @ `f88b161`).
 V3-01…V3-03 were merged into trunk by PR #8 (`3b21f2a`) from the now-merged
-`feat/smart-marker-v3-pro`.
+`feat/smart-marker-v3-pro`. V3-04 was merged into trunk by PR #9 (`f88b161`) from the now-merged
+`feat/smart-marker-v3-base`.
 
 ## Objective
 
@@ -84,9 +85,12 @@ reads the diff before committing.
 - [x] **V3-04** — Side panel reachable from the popup (`chrome.sidePanel.open()`), popup stays the
       default action click. Also removed the early return that left the popup input dead when the
       user has no bookmarks.
-- [ ] **V3-05** — Delete the write-only cache, its duplicated `flattenBookmarks`, and the dead
+- [x] **V3-05** — Delete the write-only cache, its duplicated `flattenBookmarks`, and the dead
       `ERROR` handler; correct the README.
 - [ ] **V3-06** — Extract the duplicated `displayResults` into a shared renderer; delete dead tag CSS.
+      Also delete the side panel `results-header` row (Title / URL / Folder / Tags): it labels a table
+      that does not exist — rows are stacked cards — and its Tags column is never rendered. Popup and
+      side panel then look identical.
 - [ ] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
 - [ ] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
 - [ ] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
@@ -108,6 +112,16 @@ reads the diff before committing.
 - V3-01, V3-02 (`16c3b91`) and V3-03 (`94972a4`) merged into trunk by PR #8 (`3b21f2a`).
 - V3-04 complete on `feat/smart-marker-v3-base`. Delegated writer; the parent read the diff, moved
   the styles into `popup.css`, and re-ran the verification commands before committing.
+- V3-04 pushed and merged into trunk by PR #9 (`f88b161`). Phase A continues on
+  `feat/smart-marker-v3-cleanup`, branched from trunk @ `f88b161`.
+- Decision 2026-12-11: the side panel `results-header` row is removed as part of V3-06, together
+  with the dead tag CSS. Not a separate task.
+- Baseline on `feat/smart-marker-v3-cleanup`: `node --test` 26 pass, 0 fail.
+- V3-05 complete on `feat/smart-marker-v3-cleanup`. Delegated writer; the parent read the whole
+  diff and re-ran the verification commands before committing. `src/background/service-worker.js`
+  went from 84 lines to 12: only the `onInstalled` logging listener remains.
+- V3-05 README: the warm-cache claim is gone, the tech list and the project tree no longer mention
+  caching, and the `storage` permission is now described truthfully as declared but unused.
 
 ## Verification evidence
 
@@ -134,12 +148,27 @@ reads the diff before committing.
   opens the panel, that `chrome.windows.getCurrent()` yields a usable `windowId` from a popup, and
   that the toolbar icon still shows the popup. This needs a real browser.
 
+- V3-05: `node --test` 26 pass, 0 fail (writer and parent). `node --check
+  src/background/service-worker.js` exit 0. Search across `src/` returns no reference to
+  `bookmarksCache`, `CACHE_KEY`, `refreshCache`, the deleted duplicated `flattenBookmarks`,
+  `chrome.storage`, `chrome.runtime.onMessage` or `chrome.runtime.sendMessage`. The live
+  `flattenBookmarks` in `src/shared/bookmarks.js` is untouched and still imported by the tests.
+- V3-05 **not verified:** behaviour in Chrome. A manifest with a service worker that only logs is
+  valid MV3, but the extension has not been reloaded in a browser since the change.
+
 ## Memory mirror
 
-Engram mirror `odd/smart-marker-v3-pro/tasks` is **pending**: Engram cannot resolve a safe project
-identity from this workspace (multiple git repos in cwd). This file is the source of truth.
+Engram mirror `odd/smart-marker-v3-pro/tasks` — to be synced now that Engram resolves the project
+as `smart-marker-plugin`. This file remains the source of truth.
+
+## Open decisions added
+
+- **D5 — `storage` permission.** Now unused in code after V3-05, still declared in `manifest.json`.
+  Removing it is a permissions change, and V3-08…V3-11 (license gate, scan state) may need
+  `storage`. *Decide before the Phase A PR: remove it now, or keep it and wire it in Phase B.*
 
 ## Next step
 
-V3-05 — delete the write-only `bookmarksCache`, its duplicated `flattenBookmarks` and the dead
-`ERROR` message handler in `src/background/service-worker.js`; correct the README claims.
+V3-06 — extract the duplicated `displayResults` into a shared renderer, delete the dead tag CSS,
+and delete the side panel `results-header` row (Title / URL / Folder / Tags) so both views render
+the same stacked cards.

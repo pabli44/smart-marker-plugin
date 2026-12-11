@@ -10,7 +10,6 @@
 - ✅ **Visual organization** — shows the folder where each bookmark is stored
 - ✅ **Two views** — compact popup and persistent side panel
 - ✅ **Real-time filtering** — results update as you type
-- ✅ **Fast local cache** — service worker keeps a warm cache of your bookmarks
 - ✅ **Offline-friendly** — all dependencies are bundled locally
 
 ## 📋 Why SmartMarker?
@@ -61,7 +60,7 @@ SmartMarker is free, but you can support its development:
 
 - **JavaScript ES modules** — popup, sidepanel and shared logic
 - **HTML5/CSS3** — user interface
-- **Chrome Extensions Manifest V3** — bookmarks, storage and sidePanel APIs
+- **Chrome Extensions Manifest V3** — bookmarks and sidePanel APIs
 - **Fuse.js** — fuzzy search (bundled locally)
 - **Font Awesome** — icons (bundled locally)
 
@@ -74,7 +73,7 @@ smart-marker-plugin/
 ├── donate.html                      # Donation page
 ├── src/
 │   ├── background/
-│   │   └── service-worker.js        # Background cache & bookmark change listeners
+│   │   └── service-worker.js        # Background service worker (install logging)
 │   ├── popup/
 │   │   ├── popup.html               # Toolbar popup UI
 │   │   ├── popup.css                # Popup styles
@@ -96,7 +95,7 @@ smart-marker-plugin/
 The extension requests the minimum permissions needed:
 
 - `bookmarks` — read your bookmark tree
-- `storage` — cache the flattened bookmark list locally
+- `storage` — declared in the manifest, currently unused
 - `sidePanel` — enable the side panel view
 
 No data is sent to external servers. The bundled Fuse.js and Font Awesome files are loaded locally, so the extension works offline and respects the strict Content Security Policy.
