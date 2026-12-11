@@ -104,7 +104,7 @@ reads the diff before committing.
 - [x] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
 - [x] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
       politeness, timeout. RED first.
-- [ ] **V3-10** — Optional host permissions: request on scan, revoke after.
+- [x] **V3-10** — Optional host permissions: request on scan, revoke after.
 - [ ] **V3-11** — Scan UI in the side panel: progress, three buckets, explicit confirmation.
 - [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
 
@@ -181,6 +181,27 @@ reads the diff before committing.
   back in input order.
 - V3-09 scope discipline: the engine only classifies. No deletion, no storage write, no mutation of
   the input, no `chrome.permissions` call and no manifest change.
+- V3-10 complete. `manifest.json` gained exactly one line: `"optional_host_permissions":
+  ["http://*/*", "https://*/*"]`. The required `permissions` array is unchanged and holds no host
+  pattern.
+- V3-10 module: `src/shared/scan-permissions.js` exports `SCAN_HOST_ORIGINS` (frozen, so no caller
+  can widen the requested access) and `withScanHostPermissions(runScan, permissionsApi =
+  chromePermissions())`. The caller hands over the scan callback and never requests or revokes
+  anything itself: the helper requests, runs the callback only when host access was granted, and
+  revokes in a `finally`. It never rejects; it resolves `{ granted, revoked, reason, result, error }`
+  with `reason` one of `scan-completed`, `scan-failed`, `denied`, `request-failed`, `api-unavailable`,
+  `invalid-callback`.
+- V3-10 user gesture: `chrome.permissions.request()` only works inside a user gesture and the
+  gesture does not survive an `await`, so the helper issues `request()` synchronously as its first
+  API call. That is also why there is no `permissions.contains()` pre-check: it would have to be
+  awaited before `request()` and would drop the gesture. Chrome resolves `request()` with `true` and
+  prompts only "if necessary", so the already-granted path costs one no-prompt call.
+- V3-10 parent verification against the Chrome docs: `permissions.request()` "must be requested from
+  inside a user gesture", prompts only when the new permissions produce warning messages the user has
+  not already accepted, and after `permissions.remove()` "calling `permissions.request()` usually
+  adds the permission back without prompting". So revoking after every scan does not turn the second
+  scan into a second prompt — but the docs say "usually", so V3-11 must not assume it.
+- V3-10 nothing under `src/` imports or calls the module yet; V3-11 wires it.
 
 ## Verification evidence
 
@@ -268,6 +289,17 @@ reads the diff before committing.
 - V3-09 **not verified:** a real request against a real server. The suite asserts against a stub
   fetch, so redirect handling, real `AbortController` semantics in Chrome and real `HEAD` behaviour
   (some servers answer `HEAD` differently) are untested. That belongs with V3-10/V3-11 in a browser.
+- V3-10 RED: `node --test` — 93 tests, 92 pass, 1 fail, again the whole missing file failing at
+  import. Same weak RED as V3-08 and V3-09.
+- V3-10 GREEN: `node --test` — 117 tests, 117 pass, 0 fail (92 baseline + 25 new). `node --check
+  src/shared/scan-permissions.js` exit 0. `manifest.json` parses; `git diff -- manifest.json` is one
+  added line. No module under `src/` imports `scan-permissions` yet.
+- V3-10 mutation checks by the writer: awaiting one microtask before `request()` gives 117 tests,
+  116 pass, 1 fail; adding an awaited `contains()` pre-check gives 117 tests, 111 pass, 6 fail. So
+  the suite protects the gesture ordering.
+- V3-10 **not verified:** the real permission prompt, the real revoke, and whether a second scan
+  re-prompts. All asserted against a stub `chrome.permissions`, which proves the lifecycle shape and
+  nothing about Chrome.
 
 ## Memory mirror
 
@@ -282,4 +314,6 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-10 — optional host permissions: request on scan, revoke after.
+V3-11 — scan UI in the side panel: progress, three buckets, explicit confirmation. This is the task
+that wires `isPro()` and `withScanHostPermissions()` into the extension for the first time, so it
+needs a real browser to verify.
