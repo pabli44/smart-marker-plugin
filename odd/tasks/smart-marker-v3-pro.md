@@ -1,6 +1,8 @@
 # smart-marker v3 — bug-free base + first Pro feature
 
-Branch: `feat/smart-marker-v3-pro` (from `trunk` @ `76c4446`)
+Branch: `feat/smart-marker-v3-base` (from `trunk` @ `3b21f2a`).
+V3-01…V3-03 were merged into trunk by PR #8 (`3b21f2a`) from the now-merged
+`feat/smart-marker-v3-pro`.
 
 ## Objective
 
@@ -79,8 +81,9 @@ reads the diff before committing.
 - [x] **V3-02** — Fix `flattenBookmarks` folder path in `src/shared/bookmarks.js`. RED first.
 - [x] **V3-03** — Fix empty-query behaviour and single-character queries. RED first. Tests must
       exercise the real vendored Fuse, not a fake.
-- [ ] **V3-04** — Side panel reachable from the popup (`chrome.sidePanel.open()`), popup stays the
-      default action click.
+- [x] **V3-04** — Side panel reachable from the popup (`chrome.sidePanel.open()`), popup stays the
+      default action click. Also removed the early return that left the popup input dead when the
+      user has no bookmarks.
 - [ ] **V3-05** — Delete the write-only cache, its duplicated `flattenBookmarks`, and the dead
       `ERROR` handler; correct the README.
 - [ ] **V3-06** — Extract the duplicated `displayResults` into a shared renderer; delete dead tag CSS.
@@ -102,8 +105,9 @@ reads the diff before committing.
 
 ## Progress
 
-V3-01, V3-02 (`16c3b91`) and V3-03 complete on `feat/smart-marker-v3-pro`. Delegated writer for each;
-the parent re-ran the verification commands and read the diff before committing.
+- V3-01, V3-02 (`16c3b91`) and V3-03 (`94972a4`) merged into trunk by PR #8 (`3b21f2a`).
+- V3-04 complete on `feat/smart-marker-v3-base`. Delegated writer; the parent read the diff, moved
+  the styles into `popup.css`, and re-ran the verification commands before committing.
 
 ## Verification evidence
 
@@ -125,6 +129,10 @@ the parent re-ran the verification commands and read the diff before committing.
 - **Not verified:** behaviour inside Chrome. The extension has not been loaded in a browser. The
   popup and sidepanel callers were read, not executed; they keep working because the public
   signatures are unchanged and both build their index with `createSearchIndex`.
+- V3-04: `node --check src/popup/popup.js` exit 0; `node --test` 26 pass, 0 fail. No inline
+  `<style>` block remains in `popup.html`. **Not verified:** that `chrome.sidePanel.open()` actually
+  opens the panel, that `chrome.windows.getCurrent()` yields a usable `windowId` from a popup, and
+  that the toolbar icon still shows the popup. This needs a real browser.
 
 ## Memory mirror
 
@@ -133,5 +141,5 @@ identity from this workspace (multiple git repos in cwd). This file is the sourc
 
 ## Next step
 
-V3-04 — make the side panel reachable from the popup via `chrome.sidePanel.open()`, keeping the
-popup as the default action click.
+V3-05 — delete the write-only `bookmarksCache`, its duplicated `flattenBookmarks` and the dead
+`ERROR` message handler in `src/background/service-worker.js`; correct the README claims.
