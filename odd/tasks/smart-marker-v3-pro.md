@@ -102,7 +102,7 @@ reads the diff before committing.
       side panel then look identical.
 - [x] **V3-07** — Accessibility: focusable rows, keyboard activation, labels, visible focus ring.
 - [x] **V3-08** — Pro gate module with a single `isPro()` interface; provider wiring deferred.
-- [ ] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
+- [x] **V3-09** — Dead-link scanner engine as pure logic: classification, concurrency limit, per-host
       politeness, timeout. RED first.
 - [ ] **V3-10** — Optional host permissions: request on scan, revoke after.
 - [ ] **V3-11** — Scan UI in the side panel: progress, three buckets, explicit confirmation.
@@ -168,6 +168,19 @@ reads the diff before committing.
 - V3-08 gate semantics: only the literal boolean `true` unlocks Pro. Absent key, `false`, any
   non-boolean value, a rejecting reader, a reader that throws synchronously, a non-function reader
   and a missing `chrome` global all resolve to `false` and none of them throws.
+- V3-09 complete. New `src/shared/scanner.js` exports `classifyStatus(status)`, `scanBookmarks(bookmarks, options)`
+  and the three defaults `DEFAULT_CONCURRENCY` (6), `DEFAULT_HOST_DELAY_MS` (250) and
+  `DEFAULT_TIMEOUT_MS` (10000). `fetchImpl`, `sleep` and `timers` are injected, so the module
+  imports nothing from `chrome`, touches no DOM and never calls a global `fetch`.
+- V3-09 classification: `ok` for 2xx/3xx, `dead` for 404 and 410 only, `unverifiable` for everything
+  else. `HEAD` first, one `GET` retry on 400, 405 and 501 and on nothing else. Every result carries
+  `bucket`, `reason`, `status`, `method` and `attempts`, so a retry is visible to the UI.
+- V3-09 politeness: a global pool of `concurrency` workers plus one in-flight request per host with
+  `hostDelayMs` between consecutive requests to that host. Progress goes through
+  `onProgress({ completed, total, result })`, fired once per item in completion order; results come
+  back in input order.
+- V3-09 scope discipline: the engine only classifies. No deletion, no storage write, no mutation of
+  the input, no `chrome.permissions` call and no manifest change.
 
 ## Verification evidence
 
@@ -240,6 +253,22 @@ reads the diff before committing.
 - V3-08 **not verified:** `chrome.storage.local.get` callback behaviour against the real browser.
   The tests assert the wiring shape against a `chrome` stub, which proves nothing about Chrome.
 
+- V3-09 RED: `node --test` — 42 tests, 41 pass, 1 fail. Same weak RED as V3-08: the new file fails as
+  a whole because the import of `src/shared/scanner.js` raises `ERR_MODULE_NOT_FOUND` before any test
+  registers. The GREEN run is the real evidence.
+- V3-09 GREEN: `node --test` — 92 tests, 92 pass, 0 fail (41 baseline + 51 new), wall clock 0.135 s,
+  so nothing sleeps on a real timer. `node --check src/shared/scanner.js` exit 0.
+- V3-09 mutation checks by the writer: widening `dead` to any 5xx gives 92 tests, 90 pass, 2 fail;
+  removing the per-host tail wait gives 92 tests, 90 pass, 2 fail. File restored byte-identical,
+  92 pass. The suite protects both the conservative classification and the host serialization.
+- V3-09 purity searches: `src/shared/scanner.js` contains no `chrome`, no `document`, no `window`
+  and no call to a global `fetch(` — the only fetch-shaped identifier is the injected `fetchImpl`.
+  `tests/` imports no `node:http`, `node:https`, `node:net`, `node:dns` or `node:tls` and never
+  touches `globalThis.fetch`, `XMLHttpRequest` or `WebSocket`.
+- V3-09 **not verified:** a real request against a real server. The suite asserts against a stub
+  fetch, so redirect handling, real `AbortController` semantics in Chrome and real `HEAD` behaviour
+  (some servers answer `HEAD` differently) are untested. That belongs with V3-10/V3-11 in a browser.
+
 ## Memory mirror
 
 Engram mirror `odd/smart-marker-v3-pro/tasks` — to be synced now that Engram resolves the project
@@ -253,5 +282,4 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-09 — dead-link scanner engine as pure logic: classification, concurrency limit, per-host
-politeness, timeout. RED first.
+V3-10 — optional host permissions: request on scan, revoke after.
