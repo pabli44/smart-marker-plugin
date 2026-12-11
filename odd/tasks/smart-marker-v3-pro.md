@@ -87,7 +87,7 @@ reads the diff before committing.
       user has no bookmarks.
 - [x] **V3-05** — Delete the write-only cache, its duplicated `flattenBookmarks`, and the dead
       `ERROR` handler; correct the README.
-- [ ] **V3-06** — Extract the duplicated `displayResults` into a shared renderer; delete dead tag CSS.
+- [x] **V3-06** — Extract the duplicated `displayResults` into a shared renderer; delete dead tag CSS.
       Also delete the side panel `results-header` row (Title / URL / Folder / Tags): it labels a table
       that does not exist — rows are stacked cards — and its Tags column is never rendered. Popup and
       side panel then look identical.
@@ -122,6 +122,18 @@ reads the diff before committing.
   went from 84 lines to 12: only the `onInstalled` logging listener remains.
 - V3-05 README: the warm-cache claim is gone, the tech list and the project tree no longer mention
   caching, and the `storage` permission is now described truthfully as declared but unused.
+- V3-06 complete on `feat/smart-marker-v3-cleanup`. Delegated writer; the parent read the whole
+  diff and re-ran the verification commands before committing. New `src/shared/results.js` exports
+  `renderResults(bookmarks, container, { hasBookmarks, emptyStateTips })`; the popup and the side
+  panel each lost their own copy of `displayResults`.
+- V3-06 decisions taken by the writer and accepted by the parent: the URL fallback is unified to
+  `No URL` (unreachable in practice, `flattenBookmarks` only keeps nodes with a `url`); the two
+  empty states stay distinct through `hasBookmarks`, so the side panel now distinguishes "no
+  bookmarks at all" from "this search returned nothing" like the popup already did.
+- V3-06 behaviour change: with zero bookmarks, typing a query in the popup now shows "No bookmarks
+  found" instead of "No results found". Correct side of the distinction.
+- V3-06 dead CSS: the `results-header` row and the tag rules were removed from `sidepanel.html`,
+  `sidepanel.css` **and** `popup.css` (they were dead in the popup too).
 
 ## Verification evidence
 
@@ -155,6 +167,18 @@ reads the diff before committing.
   `flattenBookmarks` in `src/shared/bookmarks.js` is untouched and still imported by the tests.
 - V3-05 **not verified:** behaviour in Chrome. A manifest with a service worker that only logs is
   valid MV3, but the extension has not been reloaded in a browser since the change.
+- Native risk assessment for `6582b3e` vs `f88b161`: risk `medium` (`executable_change` on
+  `src/background/service-worker.js`), 3 changed paths, 128 changed lines, `review_due: false`,
+  reason `under_budget`. No review transaction started. Untracked `.atl/` was declared out of the
+  candidate with `--untracked-scope=exclude`.
+
+- V3-06: `node --test` 26 pass, 0 fail (writer and parent). `node --check` exit 0 on
+  `src/popup/popup.js`, `src/sidepanel/sidepanel.js` and `src/shared/results.js`. One definition of
+  the renderer remains (`renderResults` in `src/shared/results.js`); zero occurrences of
+  `displayResults`. No reference to `results-header`, the four `*-header` classes, `result-tags` or
+  `tag` remains anywhere in `src/`.
+- V3-06 **not verified:** rendering in a browser. The renderer is DOM code, so no test was added —
+  a fake DOM would test the fake. Both views must be eyeballed in Chrome after this change.
 
 ## Memory mirror
 
@@ -169,6 +193,4 @@ as `smart-marker-plugin`. This file remains the source of truth.
 
 ## Next step
 
-V3-06 — extract the duplicated `displayResults` into a shared renderer, delete the dead tag CSS,
-and delete the side panel `results-header` row (Title / URL / Folder / Tags) so both views render
-the same stacked cards.
+V3-07 — accessibility: focusable rows, keyboard activation, labels, visible focus ring.

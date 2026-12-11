@@ -103,35 +103,6 @@ h1 {
   overflow-y: auto;
 }
 
-.results-header {
-  display: grid;
-  grid-template-columns: 2fr 3fr 2fr 1fr;
-  gap: 8px;
-  padding: 8px 10px;
-  background-color: #f5f7fa;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
-  margin-bottom: 5px;
-}
-
-.result-title-header {
-  text-align: left;
-}
-
-.result-url-header {
-  text-align: left;
-}
-
-.result-folder-header {
-  text-align: center;
-}
-
-.result-tags-header {
-  text-align: right;
-}
-
 .results {
   display: flex;
   flex-direction: column;
@@ -184,24 +155,6 @@ h1 {
   border: 1px solid #bbdefb;
   display: inline-block;
   margin-bottom: 6px;
-}
-
-.result-tags {
-  display: flex;
-  gap: 5px;
-  margin-top: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.tag {
-  background-color: #e3f2fd;
-  color: #1976d2;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 500;
-  border: 1px solid #bbdefb;
 }
 
 .no-results {
