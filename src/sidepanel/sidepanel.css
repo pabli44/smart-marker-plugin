@@ -415,3 +415,117 @@ h1 {
   font-size: 12px;
   color: #2c3e50;
 }
+
+/* Rows hidden by the 50-row cap; the heading count above stays the real total. */
+.scan-list-more {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #6c757d;
+}
+
+/* Proposal button. Outlined rather than filled, so it reads as an offer and not as the primary
+   action of the section. */
+.scan-delete-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #a93226;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-delete-button:hover {
+  background-color: #fdecea;
+}
+
+/* Inline confirmation. Deliberately not a dialog: it sits where the proposal was, so the user
+   sees the list and the action in one place. */
+.scan-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: #fdecea;
+}
+
+.scan-confirm-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+.scan-confirm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.scan-confirm-item {
+  background: white;
+  border: 2px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* The destructive action: filled red, the only filled red control in the section. */
+.scan-confirm-delete {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #c0392b;
+  color: #ffffff;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-confirm-delete:hover:enabled {
+  background-color: #a93226;
+  border-color: #a93226;
+}
+
+.scan-confirm-cancel {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #2c3e50;
+  border: 2px solid #2c3e50;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+/* Declared after both base rules so it wins for both buttons. */
+.scan-confirm-delete:disabled,
+.scan-confirm-cancel:disabled {
+  background-color: #cfd6dd;
+  border-color: #cfd6dd;
+  color: #5c6873;
+  cursor: not-allowed;
+}
+
+/* Keyboard focus rings. #2980b9 on white is 4.3:1; on the #fdecea panel it stays well above the
+   3:1 non-text minimum. */
+.scan-delete-button:focus-visible,
+.scan-confirm-delete:focus-visible,
+.scan-confirm-cancel:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}

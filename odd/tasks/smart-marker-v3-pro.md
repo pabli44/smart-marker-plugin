@@ -108,7 +108,7 @@ reads the diff before committing.
 - [x] **V3-11a** — Scan UI in the side panel, read-only half: Pro gate with the free state (disabled
       control, honest copy, license activation form), scan with progress, three buckets. Deletes
       nothing.
-- [ ] **V3-11b** — Scan UI, destructive half: propose deleting dead bookmarks and require an explicit
+- [x] **V3-11b** — Scan UI, destructive half: propose deleting dead bookmarks and require an explicit
       confirmation. Never deletes automatically, and never offers unverifiable items for deletion.
 - [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
 - [x] **V3-13** — Signed license key verification behind `isPro()`: Ed25519 signature over canonical
@@ -267,6 +267,27 @@ reads the diff before committing.
   Raw error messages are never rendered, so no URL or token can leak through them.
 - V3-11a known rough edge: the unverifiable list is unbounded, so a large collection renders a long
   list. Worth capping in V3-11b or later.
+- V3-11b complete, and the unbounded-list rough edge from V3-11a is fixed in the same rendering code.
+- V3-11b flow: the dead bucket gets `Delete N dead bookmarks` only when there is at least one dead
+  item and nothing is running. Clicking it opens an inline confirmation (`role="group"`,
+  `aria-label="Confirm bookmark deletion"`, no `window.confirm`) that states
+  `This permanently deletes N bookmarks from Chrome. It cannot be undone. Nothing is deleted until
+  you press the delete button below.`, lists every item with title and URL, and offers
+  `Delete these N bookmarks` and `Cancel`. Focus goes to **Cancel**, never to the destructive button.
+- V3-11b deletion path, verified by reading the code: the only `chrome.bookmarks.remove` call lives
+  in `removeBookmark`; `removeBookmark` is called from exactly one place, `handleConfirmDelete`;
+  `handleConfirmDelete` is wired only to the confirm button and refuses to run unless
+  `confirmationOpen` is true. `handleRequestDelete` and `handleCancelDelete` contain no removal call.
+  Deletion is sequential with a `try/catch` per item, so a rejected removal never aborts the rest.
+- V3-11b after deletion: deleted ids are dropped from the scan payload and the counts are recomputed
+  from the remaining results, never patched by hand; the bookmark list is reloaded with
+  `fetchBookmarks()`, the search index is rebuilt and the search results re-render. Failures are
+  reported: `Deleted N bookmarks.` plus `M could not be deleted.` when something failed, and
+  `The bookmark list could not be refreshed, so the list above may be out of date.` when the reload
+  fails. A new scan clears the payload and any open confirmation.
+- V3-11b list cap: 50 rendered rows per list with an honest `and N more` line, while the heading
+  counts stay the real totals. The confirmation list is deliberately **not** capped: a capped list
+  would understate a destructive action.
 
 ## Verification evidence
 
@@ -406,6 +427,16 @@ reads the diff before committing.
   request for three in-flight clicks; that proves the wiring, not the browser. And because
   `PUBLIC_KEY_PLACEHOLDER` is not a real key, the enabled-button path cannot be reached manually at
   all until the real public key ships.
+- V3-11b: `node --test` 164 pass, 0 fail (baseline preserved). `node --check
+  src/sidepanel/sidepanel.js` exit 0. `sidepanel.html` is byte-identical, so no inline style, script
+  or handler was introduced and the CSP holds. Grep shows a single `chrome.bookmarks.remove` call
+  site and a single `removeBookmark` call site, both inside the confirmed path; the only deletion
+  source is `result.bucket === 'dead'`, so no other bucket can reach deletion.
+- V3-11b **not verified:** the real `chrome.bookmarks.remove` behaviour, the focus order, the
+  announcement and the layout. The writer drove the flow through a throwaway DOM stub with the gate
+  stubbed open and saw propose and cancel delete nothing, confirm remove only the dead ids, failures
+  reported, the 50-cap applied and a rescan clearing an open confirmation. That proves the wiring,
+  not Chrome.
 
 ## Memory mirror
 
