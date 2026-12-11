@@ -444,6 +444,25 @@ reads the diff before committing.
   stubbed open and saw propose and cancel delete nothing, confirm remove only the dead ids, failures
   reported, the 50-cap applied and a rescan clearing an open confirmation. That proves the wiring,
   not Chrome.
+- **Phase B engine exercised in Chrome 2026-12-11** by the user, from the side panel console with the
+  real modules:
+  - Without host permissions, `scanBookmarks` issues a real `HEAD` (`attempts: 1`) and every http URL
+    comes back `unverifiable` / `network-error`; `chrome://extensions` comes back
+    `unsupported-scheme` with `attempts: 0`; counts `{ total: 3, ok: 0, dead: 0, unverifiable: 3 }`.
+    Nothing was `dead`. Chrome's console shows the real statuses (200 and 404) arriving at the
+    network layer while the extension page is not allowed to read them, which is exactly why host
+    permissions are required and why the engine cannot be fooled into calling a link dead.
+  - Full cycle with `withScanHostPermissions` on a click: Chrome showed the additional-permissions
+    prompt, so the request does travel inside the user gesture; after accepting, `granted: true`,
+    `reason: 'scan-completed'`, results `ok` / `http-200`, `dead` / `http-404` and
+    `unverifiable` / `unsupported-scheme`, `revoked: true`, and `chrome.permissions.contains` for
+    `https://*/*` returned `false` afterwards.
+  - Accidental extra evidence: one run where the scan callback threw a `ReferenceError` still
+    returned `granted: true`, `revoked: true`, `reason: 'scan-failed'` with the error preserved and
+    nothing escaping. The revoke in `finally` holds on the failure path.
+- Still unverified in Chrome after these checks: every V3-11 path (the scan section, the activation
+  form, the deletion confirmation), because the enabled path is unreachable while
+  `PUBLIC_KEY_PLACEHOLDER` is not a real key.
 
 ## Memory mirror
 
