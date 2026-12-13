@@ -1,12 +1,17 @@
 <!--
   DRAFT — review before publishing. This is a plain-language draft, not legal advice.
 
-  Two placeholders must be replaced before this page is published:
-    1. [COUNTRY]        — your country of residence, which decides the applicable law.
-    2. [REFUND POLICY]  — your decision about refunds.
+  Written for a seller resident in Colombia, based on Ley 1480 de 2011 (Estatuto del Consumidor),
+  articles 47 and 50, as modified by Ley 2439 de 2024. A Colombian consumer-law lawyer should
+  confirm it before you sell.
 
-  The third input this page does not need but the README and the store listing do: the checkout
-  link. Once the Stripe Payment Link exists, add it there, not here.
+  Placeholders that must be replaced before publishing:
+    1. [DELIVERY TIME] — how long you take to send the key by email.
+    2. [TAX NOTE]      — whether the US$6 price includes any tax that applies to your sales.
+
+  The point a lawyer must confirm is marked in the text: whether the right to retract is lost once
+  the buyer has activated the key, since article 47 excludes services "whose performance has begun
+  with the consumer's agreement".
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -27,7 +32,6 @@
     h2 { font-size: 1.15rem; margin-top: 2rem; }
     p, li { max-width: 42rem; }
     .updated { color: #555; font-size: 0.9rem; }
-    code { background: #f4f4f4; padding: 0.1rem 0.3rem; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -36,8 +40,8 @@
 
   <h2>Who you are buying from</h2>
   <p>
-    The seller is <strong>Pablo Velilla</strong>, an individual developer. Contact:
-    <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>. Country of residence: [COUNTRY].
+    The seller is <strong>Pablo Velilla</strong>, an individual developer resident in Colombia.
+    Contact: <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>.
   </p>
 
   <h2>What you buy</h2>
@@ -46,6 +50,7 @@
     Chrome extension. It is a one-time payment of <strong>US$6</strong>. There is no subscription and
     no recurring charge. The licence does not expire.
   </p>
+  <p>Price and taxes: [TAX NOTE]</p>
 
   <h2>What stays free</h2>
   <p>
@@ -57,7 +62,12 @@
   <h2>How you receive it</h2>
   <p>
     After payment you receive a licence key by email. You paste it into the SmartMarker side panel
-    and the scanner unlocks. Keep that email: the key is what proves your licence.
+    and the scanner unlocks. Delivery time: [DELIVERY TIME]. Keep that email: the key is what proves
+    your licence.
+  </p>
+  <p>
+    You also receive a receipt by email with the price, the taxes, the payment method and the
+    delivery time.
   </p>
 
   <h2>How the licence works</h2>
@@ -84,15 +94,30 @@
     <li>It can still be wrong. A server can answer badly, a link can be temporarily down, or a site can block the check. Review before you confirm a deletion.</li>
   </ul>
 
-  <h2>Refunds</h2>
-  <p>[REFUND POLICY]</p>
-
-  <h2>Your statutory rights</h2>
+  <h2>Your right to retract</h2>
   <p>
-    Nothing on this page limits the consumer rights that the law of [COUNTRY] gives you. Depending on
-    where you live, you may have a right to withdraw from a digital purchase within a set number of
-    days. Because the licence is delivered immediately, that right may need to be waived at checkout;
-    this page does not remove it. If you are unsure what applies to you, ask before buying.
+    Because this is a distance sale, Colombian law gives you the right to retract: you can cancel the
+    purchase without giving a reason, within <strong>five business days</strong> counted from the
+    celebration of the contract.
+  </p>
+  <ul>
+    <li>How to exercise it: write to <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a> with the order id. No registration and no extra procedure are required.</li>
+    <li>Refund: the money is returned without discounts or withholdings, within <strong>15 calendar days</strong> of your request, through the payment method you prefer.</li>
+    <li>You receive a case number with the date and time of your request, so you can follow it up.</li>
+  </ul>
+  <p>
+    <!-- LAWYER MUST CONFIRM: the scope of this exception for a licence key that has already been
+         activated. Article 47 of Ley 1480 excludes services whose performance has begun with the
+         consumer's agreement. -->
+    Exception to be confirmed: Colombian law excludes the right to retract for services whose
+    performance has begun with the consumer's agreement. How that applies once you have already
+    activated the key is a legal question, not one this page can settle.
+  </p>
+
+  <h2>Your other rights</h2>
+  <p>
+    Nothing on this page limits the rights that Colombian consumer law gives you. If you believe the
+    seller has not complied, you can complain to the Superintendencia de Industria y Comercio (SIC).
   </p>
 
   <h2>Licence conditions</h2>
@@ -122,10 +147,11 @@
     <a href="https://github.com/pabli44/smart-marker-plugin">github.com/pabli44/smart-marker-plugin</a>.
   </p>
 
-  <h2>Contact</h2>
+  <h2>Contact and complaints</h2>
   <p>
-    Questions about a purchase, a licence key or a refund:
-    <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>.
+    Questions about a purchase, a licence key, a refund or a complaint:
+    <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>. Every request gets a case number with
+    the date and time it was received, and you can follow it up with that number.
   </p>
 </body>
 </html>
