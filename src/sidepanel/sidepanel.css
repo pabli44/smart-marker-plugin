@@ -529,3 +529,41 @@ h1 {
   outline: 3px solid #2980b9;
   outline-offset: 2px;
 }
+
+/* Policy links: the route to the terms of sale before buying. Built by the side panel only when a
+   published base URL is configured, so the whole row disappears instead of showing dead links. */
+.policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 2px solid #f0f2f5;
+  padding-top: 15px;
+  font-size: 12px;
+}
+
+/* `display: flex` would otherwise win over the `hidden` attribute. */
+.policy-links[hidden] {
+  display: none;
+}
+
+.policy-link {
+  color: #6c757d;
+  text-decoration: none;
+}
+
+.policy-link:hover {
+  color: #2c3e50;
+  text-decoration: underline;
+}
+
+.policy-link:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.policy-divider {
+  color: #adb5bd;
+}

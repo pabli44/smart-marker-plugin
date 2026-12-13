@@ -6,6 +6,7 @@ import { renderResults } from '../shared/results.js';
 import { isPro } from '../shared/pro.js';
 import { withScanHostPermissions } from '../shared/scan-permissions.js';
 import { scanBookmarks } from '../shared/scanner.js';
+import { POLICY_LINKS } from '../shared/policy-links.js';
 
 console.log('Side panel loaded');
 
@@ -35,6 +36,17 @@ const SCAN_GATE_COPY = 'Pro feature — not unlocked yet.';
  * capped, and the remainder is acknowledged with an `and N more` line instead of being hidden.
  */
 const SCAN_LIST_CAP = 50;
+
+/**
+ * Policy pages offered at the bottom of the panel, in display order.
+ *
+ * The keys match the shape `buildPolicyLinks` returns; the labels are what the user reads.
+ */
+const POLICY_LABELS = [
+  { key: 'terms', label: 'Terms' },
+  { key: 'privacy', label: 'Privacy' },
+  { key: 'refund', label: 'Refund policy' }
+];
 
 /**
  * Machine-readable scanner reasons that have no HTTP status in them, mapped to readable copy.
@@ -308,6 +320,46 @@ function writeLicenseToken(token) {
       resolve();
     });
   });
+}
+
+/**
+ * Fills the policy link row and reveals it.
+ *
+ * The row stays hidden while `POLICY_LINKS` is `null`, which is the case until the pages in
+ * `docs/` are published at `POLICY_BASE_URL`. Offering a link to an unpublished page would be worse
+ * than offering none, so the row is built only from URLs that actually exist.
+ */
+function initPolicyLinks() {
+  const nav = document.getElementById('sidepanelPolicyLinks');
+  if (!nav || !POLICY_LINKS) {
+    return;
+  }
+
+  const available = POLICY_LABELS.filter(({ key }) => Boolean(POLICY_LINKS[key]));
+
+  available.forEach(({ key, label }, index) => {
+    if (index > 0) {
+      const divider = document.createElement('span');
+      divider.className = 'policy-divider';
+      divider.textContent = '·';
+      divider.setAttribute('aria-hidden', 'true');
+      nav.append(divider);
+    }
+
+    const link = document.createElement('a');
+    link.className = 'policy-link';
+    link.href = POLICY_LINKS[key];
+    link.textContent = label;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    nav.append(link);
+  });
+
+  if (nav.childElementCount === 0) {
+    return;
+  }
+
+  nav.hidden = false;
 }
 
 /**
@@ -879,4 +931,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       handleSearch();
     }
   });
+
+  initPolicyLinks();
 });

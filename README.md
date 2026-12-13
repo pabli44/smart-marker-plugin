@@ -136,6 +136,7 @@ smart-marker-plugin/
 │   │   ├── scanner.js               # Dead-link scan engine (classification only)
 │   │   ├── scan-permissions.js      # Requests host access for a scan, revokes it afterwards
 │   │   ├── license.js               # Signed licence key verification (pure logic)
+│   │   ├── policy-links.js          # Builds the terms, privacy and refund links
 │   │   └── pro.js                   # Pro gate: the single isPro() interface
 │   ├── sidepanel/
 │   │   ├── sidepanel.html           # Side panel UI
