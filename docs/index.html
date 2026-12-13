@@ -1,0 +1,128 @@
+<!--
+  DRAFT — review before publishing.
+
+  This is the page the payment provider will look at during onboarding, so before it goes public:
+    1. Replace [CHECKOUT_URL] with the payment page of the provider.
+    2. Replace the placeholders in terms.html, privacy.html and refund-policy.html.
+    3. Confirm that terms.html, privacy.html and refund-policy.html are published next to this file,
+       since every policy link here is relative.
+
+  Every link to a policy is relative on purpose: this page and the policies are published together
+  from the docs/ folder, so they keep working under any base URL.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartMarker — search your bookmarks, find the dead links</title>
+  <meta name="description" content="A Chrome extension that searches your bookmarks instantly. Free. The optional dead-link scanner is US$6, paid once.">
+  <style>
+    body {
+      max-width: 44rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: #222;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.15rem; margin-top: 2.2rem; }
+    p, li { max-width: 42rem; }
+    .lead { font-size: 1.05rem; color: #333; }
+    .updated { color: #555; font-size: 0.9rem; }
+    .price { font-size: 1.1rem; }
+    .buy {
+      display: inline-block;
+      margin: 0.6rem 0 0.2rem;
+      padding: 0.65rem 1.1rem;
+      border: 2px solid #2c3e50;
+      border-radius: 8px;
+      color: #2c3e50;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .buy:hover { background: #2c3e50; color: #fff; }
+    .buy:focus-visible { outline: 3px solid #2980b9; outline-offset: 2px; }
+    .note { color: #555; font-size: 0.9rem; }
+    .policies { margin-top: 2.2rem; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ddd;
+      color: #555;
+      font-size: 0.9rem;
+    }
+    a { color: #1f5f8b; }
+  </style>
+</head>
+<body>
+  <h1>SmartMarker</h1>
+  <p class="lead">
+    A Chrome extension that searches your bookmarks instantly, by title, address or folder. It works
+    offline and sends nothing to the developer.
+  </p>
+
+  <h2>What is free</h2>
+  <p>
+    All of it, except one feature. Fuzzy search over your bookmarks, folder labels that show where each
+    bookmark lives, the popup and the side panel are free, and they stay free. If you never buy
+    anything, the extension works.
+  </p>
+
+  <h2>What costs money</h2>
+  <p class="price">
+    The <strong>dead-link scanner</strong>: <strong>US$6</strong>, paid once, for a licence that does
+    not expire. No subscription and no recurring charge.
+  </p>
+  <p>
+    It checks the links in your bookmarks from your own browser and sorts them into three groups:
+    links that answer normally, links the site reports as gone, and links that could not be verified.
+    It never deletes anything on its own: every deletion is proposed and needs your confirmation, and
+    only links the site reports as gone can be deleted.
+  </p>
+
+  <h2>How to buy</h2>
+  <ol>
+    <li>Buy the licence at the payment page.</li>
+    <li>You receive the licence key by email.</li>
+    <li>Open the SmartMarker side panel, paste the key into the <strong>License key</strong> field and
+      press <strong>Activate</strong>.</li>
+  </ol>
+  <p>
+    The key is checked inside your browser. There is no account, no login and no server to sign in to.
+  </p>
+  <p>
+    <a class="buy" href="[CHECKOUT_URL]" rel="noopener">Buy SmartMarker Pro — US$6, one-time</a>
+  </p>
+
+  <h2>Who sells it</h2>
+  <p>
+    SmartMarker Pro is sold by <strong>Pablo Velilla</strong>, an individual developer resident in
+    Colombia. Contact: <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>.
+    SmartMarker is not affiliated with, endorsed by or sponsored by Google.
+  </p>
+
+  <h2>Terms and policies</h2>
+  <ul class="policies">
+    <li><a href="terms.html">Terms of sale</a> — what you buy, what you get and your rights.</li>
+    <li><a href="privacy.html">Privacy policy</a> — what the extension does with your data.</li>
+    <li><a href="refund-policy.html">Refund and cancellation policy</a> — how to cancel and get your money back.</li>
+  </ul>
+
+  <h2>Source code</h2>
+  <p>
+    The extension is open about how it works. The source code is at
+    <a href="https://github.com/pabli44/smart-marker-plugin">github.com/pabli44/smart-marker-plugin</a>,
+    under the MIT licence.
+  </p>
+
+  <footer>
+    <p>
+      Questions about a purchase, a licence key or a refund:
+      <a href="mailto:pablivg@gmail.com">pablivg@gmail.com</a>.
+    </p>
+    <p class="updated">Last updated: 13 December 2026.</p>
+  </footer>
+</body>
+</html>

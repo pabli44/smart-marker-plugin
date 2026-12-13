@@ -388,6 +388,17 @@ reads the diff before committing.
 - `buildCheckoutLink` accepts only absolute `http:` and `https:` addresses and rejects anything else,
   including `javascript:` and `data:` payloads, relative paths and plain text. That is deliberate: the
   value goes straight into an `href`, so the shape is validated rather than trusted.
+- Landing page added 2026-12-13, inline by the parent: `docs/index.html`, the page the payment
+  provider looks at during onboarding and the only way to make the Pages root resolve, since GitHub
+  Pages does not list directories. It reuses the typography of the policy pages, carries no script,
+  links the three policies with relative paths so they survive any base URL, and states plainly that
+  the scanner is the paid part. The buy button keeps `[CHECKOUT_URL]` as its `href` so replacing the
+  placeholder turns it into a working link with no markup change.
+- GitHub Pages enabled by the maintainer 2026-12-13 on `trunk`, folder `/docs`. The build succeeded
+  and `https://pabli44.github.io/smart-marker-plugin/{terms,privacy,refund-policy}.html` all answer
+  200. **The policy pages are therefore public right now with `[DELIVERY TIME]` and `[TAX NOTE]`
+  still in the terms**, which is harmless while nobody knows the URL but must be closed before the
+  URL is given to the payment provider or linked anywhere.
 - Both gates are now one edit away from working. The remaining work is external: publish `docs/` and
   fill `POLICY_BASE_URL`, register with the payment provider and fill `CHECKOUT_URL`. Until then the
   panel shows the gate text alone, which is the current, honest state. Test suite is 193 passing.
