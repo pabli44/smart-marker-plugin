@@ -12,6 +12,49 @@
 - ✅ **Real-time filtering** — results update as you type
 - ✅ **Offline-friendly** — all dependencies are bundled locally
 
+## 💎 Free vs Pro
+
+SmartMarker is free, and everything it does today stays free:
+
+- Fuzzy search over your bookmarks
+- Folder labels that show where each bookmark is stored
+- The popup and the side panel
+
+**Pro adds exactly one feature: the dead-link scanner.**
+
+- **Price:** US$6, one-time payment
+- **Licence:** lifetime — it does not expire
+- **No subscription, no recurring charge**
+
+The licence is a key signed with Ed25519 and verified locally inside your browser. There is no
+account, no login and no server: the extension never asks anyone whether your key is valid. If you
+never buy Pro, the extension is fully functional.
+
+### What the scanner does
+
+When you start a scan, the extension asks Chrome for temporary access to the sites in your bookmarks,
+checks each link from your own browser, and revokes that access when the scan ends. The results are
+sorted into three groups: links that answer normally, links the server reports as gone, and links
+that could not be verified.
+
+It never deletes anything automatically. Every deletion is proposed and needs your explicit
+confirmation, and only links the server reports as gone (HTTP 404 or 410) can be deleted. A scan can
+still be wrong, so review the list before you confirm.
+
+### How to buy and activate Pro
+
+1. Buy the licence at `[CHECKOUT_URL]`.
+2. You receive the licence key by email.
+3. Open the SmartMarker side panel, paste the key into the **License key** field and press
+   **Activate**.
+
+Policies: [TERMS_URL] · [PRIVACY_URL] · [REFUND_URL]
+
+### Who sells
+
+**Pablo Velilla**, an individual developer resident in Colombia — pablivg@gmail.com. The payment is
+processed by `[PAYMENT PROVIDER]`.
+
 ## 📋 Why SmartMarker?
 
 Modern browsers save hundreds of bookmarks, but finding them is a pain:
@@ -36,6 +79,9 @@ SmartMarker is free, but you can support its development:
 
 *Thank you for your support!* 🙏
 
+A donation is not a purchase. It supports development and buys you nothing: it does not unlock the
+dead-link scanner. Pro is a separate purchase of a licence — see [Free vs Pro](#-free-vs-pro).
+
 ## 📥 Installation
 
 ### From Chrome Web Store (Coming Soon)
@@ -44,7 +90,7 @@ SmartMarker is free, but you can support its development:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/pablo-velilla/smart-marker-plugin.git
+   git clone https://github.com/pabli44/smart-marker-plugin.git
    cd smart-marker-plugin
    ```
 
@@ -71,6 +117,12 @@ smart-marker-plugin/
 ├── manifest.json                    # Extension manifest (MV3)
 ├── README.md                        # This file
 ├── donate.html                      # Donation page
+├── package.json                     # Test runner only (node --test); no runtime dependencies
+├── docs/                            # Policy drafts: terms, privacy, refund
+├── odd/                             # Feature documents (tasks, decisions, progress)
+├── tools/
+│   └── issue-license.mjs            # Mints signed licence keys (needs a private key, never in this repo)
+├── tests/                           # node --test suites
 ├── src/
 │   ├── background/
 │   │   └── service-worker.js        # Background service worker (install logging)
@@ -79,7 +131,12 @@ smart-marker-plugin/
 │   │   ├── popup.css                # Popup styles
 │   │   └── popup.js                 # Popup logic (ES module)
 │   ├── shared/
-│   │   └── bookmarks.js             # Shared bookmark loading & search logic
+│   │   ├── bookmarks.js             # Shared bookmark loading & search logic
+│   │   ├── results.js               # Shared result renderer (popup + side panel)
+│   │   ├── scanner.js               # Dead-link scan engine (classification only)
+│   │   ├── scan-permissions.js      # Requests host access for a scan, revokes it afterwards
+│   │   ├── license.js               # Signed licence key verification (pure logic)
+│   │   └── pro.js                   # Pro gate: the single isPro() interface
 │   ├── sidepanel/
 │   │   ├── sidepanel.html           # Side panel UI
 │   │   ├── sidepanel.css            # Side panel styles
@@ -95,10 +152,19 @@ smart-marker-plugin/
 The extension requests the minimum permissions needed:
 
 - `bookmarks` — read your bookmark tree
-- `storage` — declared in the manifest, currently unused
+- `storage` — stores the Pro licence key and a clock-tamper guard, in `chrome.storage.local` only
+  (never in `chrome.storage.sync`)
 - `sidePanel` — enable the side panel view
 
-No data is sent to external servers. The bundled Fuse.js and Font Awesome files are loaded locally, so the extension works offline and respects the strict Content Security Policy.
+Host access is **optional**. It is declared under `optional_host_permissions` and it is not held at
+install time: the extension holds no permission to reach any site until you start a dead-link scan.
+At that moment it asks Chrome for temporary access to the sites in your bookmarks, checks the links,
+and revokes the access when the scan ends — including when the scan fails.
+
+No data is sent to the seller, and the extension talks to no server of its own. The bundled Fuse.js and
+Font Awesome files are loaded locally, so the extension works offline and respects the strict Content
+Security Policy. The only network requests it ever makes are the dead-link scan checks, which go
+directly from your browser to the sites you already bookmarked, and only after you start a scan.
 
 ## 🎨 Design
 
@@ -131,7 +197,7 @@ This project is licensed under the **MIT License** — feel free to use, modify,
 
 ## 📞 Support
 
-- **GitHub Issues:** [Report an issue](https://github.com/pablo-velilla/smart-marker-plugin/issues)
+- **GitHub Issues:** [Report an issue](https://github.com/pabli44/smart-marker-plugin/issues)
 - **Email:** pablivg@gmail.com
 
 ## 🌟 Future Improvements
