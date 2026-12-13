@@ -193,7 +193,11 @@ Contributions are welcome!
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — feel free to use, modify, and distribute.
+The source code in this repository is licensed under the **MIT License** — see [LICENSE](LICENSE).
+Feel free to use, modify, and distribute it.
+
+The MIT licence covers the source code only. Unlocking the dead-link scanner is a separate purchase
+under the [TERMS_URL], and it is what funds the maintenance of the extension.
 
 ## 📞 Support
 
