@@ -11,19 +11,38 @@
   <div class="container">
     <h1>SmartMarker</h1>
     <div class="search-box">
-      <input type="text" id="sidepanelSearchInput" placeholder="Search bookmarks...">
-      <button id="sidepanelSearchBtn">🔍 Search</button>
+      <input type="text" id="sidepanelSearchInput" placeholder="Search bookmarks..." aria-label="Search bookmarks">
+      <button id="sidepanelSearchBtn" type="button" aria-label="Search bookmarks">🔍 Search</button>
     </div>
 
     <div class="results-container">
-      <div class="results-header">
-        <div class="result-title-header">Title</div>
-        <div class="result-url-header">URL</div>
-        <div class="result-folder-header">Folder</div>
-        <div class="result-tags-header">Tags</div>
-      </div>
       <div class="results" id="sidepanelResults"></div>
     </div>
+
+    <section class="scan-section" id="sidepanelScanSection" aria-labelledby="sidepanelScanHeading">
+      <h2 class="scan-heading" id="sidepanelScanHeading">Dead-link scan</h2>
+
+      <p class="scan-gate" id="sidepanelScanGate" hidden>
+        <span id="sidepanelScanGateText"></span>
+        <a class="scan-gate-buy" id="sidepanelScanBuyLink" rel="noopener noreferrer" target="_blank" hidden>Buy Pro — US$6, one-time</a>
+      </p>
+
+      <button type="button" class="scan-button" id="sidepanelScanBtn" disabled>Scan bookmarks</button>
+
+      <form class="scan-activation" id="sidepanelActivationForm" hidden novalidate>
+        <label class="scan-activation-label" for="sidepanelLicenseInput">License key</label>
+        <input class="scan-activation-input" type="text" id="sidepanelLicenseInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="scan-activation-button" id="sidepanelActivateBtn">Activate</button>
+      </form>
+
+      <p class="scan-activation-message" id="sidepanelActivationMessage" role="status"></p>
+
+      <p class="scan-status" id="sidepanelScanStatus" role="status"></p>
+
+      <div class="scan-results" id="sidepanelScanResults" hidden></div>
+    </section>
+
+    <nav class="policy-links" id="sidepanelPolicyLinks" aria-label="Policies" hidden></nav>
   </div>
   <script src="../vendor/fuse.min.js"></script>
   <script type="module" src="sidepanel.js"></script>

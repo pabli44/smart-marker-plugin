@@ -4,6 +4,7 @@
   "version": "1.0",
   "description": "Organiza y busca tus marcadores por texto y categorías de forma inteligente",
   "permissions": ["bookmarks", "storage", "sidePanel"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_icon": {

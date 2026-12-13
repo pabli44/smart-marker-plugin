@@ -50,6 +50,12 @@ h1 {
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
+/* Keyboard focus ring for the search input; declared after :focus so it wins. */
+#sidepanelSearchInput:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
 #sidepanelSearchBtn {
   padding: 12px 20px;
   background: linear-gradient(135deg, #3498db, #2c3e50);
@@ -80,47 +86,22 @@ h1 {
   overflow-y: auto;
 }
 
-.results-header {
-  display: grid;
-  grid-template-columns: 2.5fr 3.5fr 2fr 1.5fr;
-  gap: 10px;
-  padding: 12px 15px;
-  background: linear-gradient(135deg, #f5f7fa, #e8ecf1);
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #444;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-}
-
-.result-title-header {
-  text-align: left;
-  font-weight: 700;
-}
-
-.result-url-header {
-  text-align: left;
-  font-weight: 700;
-}
-
-.result-folder-header {
-  text-align: center;
-  font-weight: 700;
-}
-
-.result-tags-header {
-  text-align: right;
-  font-weight: 700;
-}
-
 .results {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .result-item {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
   background: white;
   padding: 14px;
   border-radius: 10px;
@@ -137,7 +118,28 @@ h1 {
   border-color: #3498db;
 }
 
+/* Keyboard focus ring: #2980b9 on white is 4.3:1, well above the 3:1 non-text minimum. */
+.result-item:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+/* Visually hidden live region announcing how many results were rendered. */
+.results-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .result-title {
+  display: block;
   font-weight: 600;
   font-size: 16px;
   color: #2c3e50;
@@ -147,6 +149,7 @@ h1 {
 }
 
 .result-url {
+  display: block;
   font-size: 13px;
   color: #6c757d;
   word-break: break-all;
@@ -157,6 +160,7 @@ h1 {
 }
 
 .result-folder {
+  display: block;
   font-size: 12px;
   color: #1976d2;
   font-weight: 600;
@@ -172,30 +176,6 @@ h1 {
 .result-folder:hover {
   background: linear-gradient(135deg, #bbdefb, #90caf9);
   transform: scale(1.05);
-}
-
-.result-tags {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.tag {
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-  color: #1565c0;
-  padding: 4px 10px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid #90caf9;
-  transition: all 0.2s;
-}
-
-.tag:hover {
-  transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(144, 202, 249, 0.3);
 }
 
 .no-results {
@@ -244,4 +224,371 @@ h1 {
 
 .result-item {
   animation: fadeIn 0.3s ease-out;
+}
+
+/* Dead-link scan section */
+
+.scan-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 2px solid #f0f2f5;
+  padding-top: 15px;
+}
+
+/* The section toggles parts with the `hidden` attribute; flex children would otherwise keep
+   their own display value and ignore it. */
+.scan-section [hidden] {
+  display: none;
+}
+
+.scan-heading {
+  font-size: 18px;
+  margin: 0;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.scan-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: #6c757d;
+}
+
+/* Set on the element itself so the `hidden` attribute still wins. */
+.scan-gate-buy[hidden] {
+  display: none;
+}
+
+.scan-gate-buy {
+  color: #2980b9;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.scan-gate-buy:hover {
+  color: #2c3e50;
+}
+
+.scan-gate-buy:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.scan-button {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #3498db, #2c3e50);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.3s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.scan-button:hover:enabled {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+}
+
+.scan-button:active:enabled {
+  transform: translateY(1px);
+}
+
+.scan-button:disabled {
+  background: #cfd6dd;
+  color: #5c6873;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Keyboard focus ring: #2980b9 on white is 4.3:1, well above the 3:1 non-text minimum. */
+.scan-button:focus-visible,
+.scan-activation-button:focus-visible,
+.scan-activation-input:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+.scan-activation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scan-activation-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.scan-activation-input {
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: #f9f9f9;
+}
+
+.scan-activation-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #2c3e50;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-activation-message,
+.scan-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+.scan-activation-message:empty,
+.scan-status:empty {
+  display: none;
+}
+
+.scan-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scan-bucket-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  color: #2c3e50;
+}
+
+.scan-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1976d2;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  border: 1px solid #90caf9;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.scan-bucket-note {
+  margin: 0;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.scan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scan-item {
+  background: white;
+  border: 2px solid #f0f2f5;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.scan-item-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.scan-item-url {
+  display: block;
+  font-size: 12px;
+  color: #6c757d;
+  word-break: break-all;
+  margin-bottom: 4px;
+}
+
+.scan-item-reason {
+  display: block;
+  font-size: 12px;
+  color: #2c3e50;
+}
+
+/* Rows hidden by the 50-row cap; the heading count above stays the real total. */
+.scan-list-more {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #6c757d;
+}
+
+/* Proposal button. Outlined rather than filled, so it reads as an offer and not as the primary
+   action of the section. */
+.scan-delete-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #a93226;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-delete-button:hover {
+  background-color: #fdecea;
+}
+
+/* Inline confirmation. Deliberately not a dialog: it sits where the proposal was, so the user
+   sees the list and the action in one place. */
+.scan-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: #fdecea;
+}
+
+.scan-confirm-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3e50;
+}
+
+.scan-confirm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.scan-confirm-item {
+  background: white;
+  border: 2px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* The destructive action: filled red, the only filled red control in the section. */
+.scan-confirm-delete {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #c0392b;
+  color: #ffffff;
+  border: 2px solid #c0392b;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.scan-confirm-delete:hover:enabled {
+  background-color: #a93226;
+  border-color: #a93226;
+}
+
+.scan-confirm-cancel {
+  align-self: flex-start;
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: #2c3e50;
+  border: 2px solid #2c3e50;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+/* Declared after both base rules so it wins for both buttons. */
+.scan-confirm-delete:disabled,
+.scan-confirm-cancel:disabled {
+  background-color: #cfd6dd;
+  border-color: #cfd6dd;
+  color: #5c6873;
+  cursor: not-allowed;
+}
+
+/* Keyboard focus rings. #2980b9 on white is 4.3:1; on the #fdecea panel it stays well above the
+   3:1 non-text minimum. */
+.scan-delete-button:focus-visible,
+.scan-confirm-delete:focus-visible,
+.scan-confirm-cancel:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+/* Policy links: the route to the terms of sale before buying. Built by the side panel only when a
+   published base URL is configured, so the whole row disappears instead of showing dead links. */
+.policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 2px solid #f0f2f5;
+  padding-top: 15px;
+  font-size: 12px;
+}
+
+/* `display: flex` would otherwise win over the `hidden` attribute. */
+.policy-links[hidden] {
+  display: none;
+}
+
+.policy-link {
+  color: #6c757d;
+  text-decoration: none;
+}
+
+.policy-link:hover {
+  color: #2c3e50;
+  text-decoration: underline;
+}
+
+.policy-link:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.policy-divider {
+  color: #adb5bd;
 }

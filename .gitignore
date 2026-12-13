@@ -1,0 +1,4 @@
+# License signing keys: a private key in this repository is the failure tools/issue-license.mjs
+# exists to prevent. Keep keys outside the repo; this is only a safety net.
+keys/
+*.key

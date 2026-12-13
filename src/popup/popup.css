@@ -74,6 +74,12 @@ h1 {
   background-color: #ffffff;
 }
 
+/* Keyboard focus ring for the search input; declared after :focus so it wins. */
+#searchInput:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
 #searchBtn {
   padding: 10px 16px;
   background: linear-gradient(135deg, #3498db, #2c3e50);
@@ -103,42 +109,22 @@ h1 {
   overflow-y: auto;
 }
 
-.results-header {
-  display: grid;
-  grid-template-columns: 2fr 3fr 2fr 1fr;
-  gap: 8px;
-  padding: 8px 10px;
-  background-color: #f5f7fa;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
-  margin-bottom: 5px;
-}
-
-.result-title-header {
-  text-align: left;
-}
-
-.result-url-header {
-  text-align: left;
-}
-
-.result-folder-header {
-  text-align: center;
-}
-
-.result-tags-header {
-  text-align: right;
-}
-
 .results {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .result-item {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
   background-color: white;
   padding: 12px;
   border-radius: 8px;
@@ -155,7 +141,28 @@ h1 {
   border-color: #3498db;
 }
 
+/* Keyboard focus ring: #2980b9 on white is 4.3:1, well above the 3:1 non-text minimum. */
+.result-item:focus-visible {
+  outline: 3px solid #2980b9;
+  outline-offset: 2px;
+}
+
+/* Visually hidden live region announcing how many results were rendered. */
+.results-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .result-title {
+  display: block;
   font-weight: 600;
   font-size: 15px;
   color: #2c3e50;
@@ -164,6 +171,7 @@ h1 {
 }
 
 .result-url {
+  display: block;
   font-size: 12px;
   color: #666;
   word-break: break-all;
@@ -184,24 +192,6 @@ h1 {
   border: 1px solid #bbdefb;
   display: inline-block;
   margin-bottom: 6px;
-}
-
-.result-tags {
-  display: flex;
-  gap: 5px;
-  margin-top: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.tag {
-  background-color: #e3f2fd;
-  color: #1976d2;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 500;
-  border: 1px solid #bbdefb;
 }
 
 .no-results {

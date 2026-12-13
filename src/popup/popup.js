@@ -3,8 +3,15 @@
 // ============================================
 
 import { fetchBookmarks, createSearchIndex, searchBookmarks } from '../shared/bookmarks.js';
+import { renderResults } from '../shared/results.js';
 
 console.log('🚀 SmartMarker Popup starting...');
+
+// Copy shown under the "no bookmarks" empty state heading.
+const EMPTY_STATE_TIPS = [
+  { text: '✨ Tip: Save bookmarks in your browser to use with SmartMarker' },
+  { text: 'Organize your bookmarks in folders for better management', emphasis: 'small' }
+];
 
 // Global variable to store bookmarks
 let bookmarks = [];
@@ -44,17 +51,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log('📋 First bookmark:', JSON.stringify(bookmarks[0], null, 2));
 
     if (bookmarks.length === 0) {
-      resultsContainer.innerHTML = `
-        <div class="no-results">
-          <h3>📌 No bookmarks found</h3>
-          <p>✨ Tip: Save bookmarks in your browser to use with SmartMarker</p>
-          <p><small>Organize your bookmarks in folders for better management</small></p>
-        </div>
-      `;
+      renderResults(bookmarks, resultsContainer, {
+        hasBookmarks: false,
+        emptyStateTips: EMPTY_STATE_TIPS
+      });
       console.warn('⚠️ No bookmarks saved in browser');
     } else {
       fuseIndex = createSearchIndex(bookmarks);
-      displayResults(bookmarks, resultsContainer);
+      renderResults(bookmarks, resultsContainer, { hasBookmarks: true });
       console.log('🎯 Bookmarks displayed in interface');
     }
   } catch (error) {
@@ -76,7 +80,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? searchBookmarks(fuseIndex, query)
       : [];
 
-    displayResults(results, resultsContainer);
+    renderResults(results, resultsContainer, {
+      hasBookmarks: bookmarks.length > 0,
+      emptyStateTips: EMPTY_STATE_TIPS
+    });
   };
 
   searchBtn.addEventListener('click', handleSearch);
@@ -139,61 +146,5 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   console.log('✅ Side panel control set up correctly');
 });
-
-/**
- * Display results in the popup interface
- */
-function displayResults(bookmarks, container) {
-  console.log('🖼 displayResults() - Showing', bookmarks.length, 'bookmarks');
-
-  if (!container) {
-    console.error('❌ Container not found');
-    return;
-  }
-
-  container.innerHTML = '';
-
-  if (bookmarks.length === 0) {
-    container.innerHTML = `
-      <div class="no-results">
-        <h3>🔍 No results found</h3>
-        <p>Try a different search term</p>
-      </div>
-    `;
-    return;
-  }
-
-  bookmarks.forEach(bookmark => {
-    try {
-      const resultItem = document.createElement('div');
-      resultItem.className = 'result-item';
-      resultItem.onclick = () => {
-        console.log('🌐 Opening URL:', bookmark.url);
-        chrome.tabs.create({ url: bookmark.url });
-      };
-
-      const titleEl = document.createElement('div');
-      titleEl.className = 'result-title';
-      titleEl.textContent = bookmark.title || 'No title';
-
-      const urlEl = document.createElement('div');
-      urlEl.className = 'result-url';
-      urlEl.textContent = bookmark.url;
-
-      const folderEl = document.createElement('div');
-      folderEl.className = 'result-folder';
-      folderEl.textContent = bookmark.folderName || 'No folder';
-      folderEl.title = bookmark.folderPath || 'No folder';
-
-      resultItem.appendChild(titleEl);
-      resultItem.appendChild(urlEl);
-      resultItem.appendChild(folderEl);
-
-      container.appendChild(resultItem);
-    } catch (error) {
-      console.error('❌ Error creating bookmark element:', error);
-    }
-  });
-}
 
 console.log('✅ popup.js loaded successfully');
