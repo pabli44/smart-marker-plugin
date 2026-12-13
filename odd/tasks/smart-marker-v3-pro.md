@@ -111,6 +111,8 @@ reads the diff before committing.
 - [x] **V3-11b** — Scan UI, destructive half: propose deleting dead bookmarks and require an explicit
       confirmation. Never deletes automatically, and never offers unverifiable items for deletion.
 - [ ] **V3-12** — README and store listing: free vs Pro stated plainly, seller named, terms linked.
+      **Drafted 2026-12-11, not publishable yet.** `README.md` and `docs/store-listing.md` are written;
+      five placeholders and three external inputs are still missing.
 - [x] **V3-13** — Signed license key verification behind `isPro()`: Ed25519 signature over canonical
       payload bytes, product and validity claims, clock-rollback guard, revocation blocklist shipped
       with the extension. Pure logic, RED first. Replaces the boolean flag V3-08 stored; the
@@ -327,6 +329,31 @@ reads the diff before committing.
   terms, `[PAYMENT PROVIDER PRIVACY URL]` and `[RETENTION]` in the privacy policy. The point a lawyer
   must confirm is marked in the terms and in the refund policy: whether the right to retract is lost
   once the key has been activated.
+- V3-12 drafted 2026-12-11 by a delegated writer; the parent read the diff and corrected one thing.
+  `README.md` gained a "Free vs Pro" section (free: search, folder labels, popup, side panel; Pro:
+  the dead-link scanner, US$6 one-time, lifetime, no subscription), how to buy and activate, who
+  sells, and a line separating a donation from a purchase. Stale facts corrected: the clone URL
+  pointed at `pablo-velilla` instead of the real `pabli44` remote, `storage` was described as unused,
+  `optional_host_permissions` was not mentioned at all, and the project tree omitted five modules plus
+  `tools/`, `docs/`, `tests/`, `odd/` and `package.json`.
+- V3-12 parent correction: the writer wrote "No data is sent to the seller or to any server", which is
+  false as an absolute because the scanner does contact the bookmarked sites. Both the README and the
+  store listing now say that nothing is sent to the seller and that the extension talks to no server
+  of its own, and that the only network requests it makes are the scan checks against the sites the
+  user already bookmarked.
+- V3-12 store listing draft in `docs/store-listing.md`: short description 125 characters (limit 132),
+  detailed description 2,048 characters (limit 16,000), plain text with no markdown bullets. The
+  first line of the detailed description states that Pro is the only paid part, which the Chrome Web
+  Store policy requires, and the listing says Google is not the seller.
+- V3-12 is **not publishable yet**. Missing: `[CHECKOUT_URL]` (pending the Dodo registration),
+  `[TERMS_URL]`, `[PRIVACY_URL]`, `[REFUND_URL]` (the policy pages are not published anywhere),
+  `[PAYMENT PROVIDER]` (Dodo is chosen but not approved), the real public key in `src/shared/pro.js`,
+  and a decision on the MIT licence claim below.
+- **Open defect found while writing V3-12:** `README.md` says the project is licensed under the MIT
+  License, but the repository contains no `LICENSE` file of any kind. The README asserts a licence the
+  repository does not carry. Not changed: adding or removing a licence is the maintainer's decision.
+- **Open inconsistency:** `manifest.json`'s `description` is in Spanish while the store listing and
+  the whole UI are in English. The store short description and the manifest description should agree.
 
 ## Verification evidence
 
