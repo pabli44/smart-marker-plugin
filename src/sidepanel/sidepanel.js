@@ -6,7 +6,7 @@ import { renderResults } from '../shared/results.js';
 import { isPro } from '../shared/pro.js';
 import { withScanHostPermissions } from '../shared/scan-permissions.js';
 import { scanBookmarks } from '../shared/scanner.js';
-import { POLICY_LINKS } from '../shared/policy-links.js';
+import { CHECKOUT_LINK, POLICY_LINKS } from '../shared/links.js';
 
 console.log('Side panel loaded');
 
@@ -363,6 +363,23 @@ function initPolicyLinks() {
 }
 
 /**
+ * Points the "Buy Pro" link at the checkout page and reveals it.
+ *
+ * The link sits inside the gate, so it shows up exactly for the people who do not own Pro yet. It
+ * stays hidden while `CHECKOUT_LINK` is `null`, which is the case until a checkout URL is configured,
+ * because a purchase button that leads nowhere is worse than no button.
+ */
+function initScanBuyLink() {
+  const link = document.getElementById('sidepanelScanBuyLink');
+  if (!link || !CHECKOUT_LINK) {
+    return;
+  }
+
+  link.href = CHECKOUT_LINK;
+  link.hidden = false;
+}
+
+/**
  * Wire the dead-link scan section.
  *
  * @param {{
@@ -375,6 +392,7 @@ function initPolicyLinks() {
 function initScanSection(deps) {
   const scanBtn = document.getElementById('sidepanelScanBtn');
   const gateEl = document.getElementById('sidepanelScanGate');
+  const gateTextEl = document.getElementById('sidepanelScanGateText');
   const activationForm = document.getElementById('sidepanelActivationForm');
   const licenseInput = document.getElementById('sidepanelLicenseInput');
   const activationMessageEl = document.getElementById('sidepanelActivationMessage');
@@ -688,7 +706,9 @@ function initScanSection(deps) {
     proUnlocked = await isPro();
 
     if (gateEl) {
-      gateEl.textContent = proUnlocked ? '' : SCAN_GATE_COPY;
+      if (gateTextEl) {
+        gateTextEl.textContent = proUnlocked ? '' : SCAN_GATE_COPY;
+      }
       gateEl.hidden = proUnlocked;
     }
 
@@ -933,4 +953,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   initPolicyLinks();
+  initScanBuyLink();
 });

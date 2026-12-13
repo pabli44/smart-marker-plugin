@@ -370,19 +370,27 @@ reads the diff before committing.
   shows or links the terms before payment, which is also one of its own onboarding requirements. Keep
   each published version under its date so a buyer can still read the text they accepted.
 - Policy link row implemented 2026-12-13, inline by the parent: mechanical change across
-  `src/shared/policy-links.js` (new), `src/sidepanel/sidepanel.html`, `sidepanel.css`, `sidepanel.js`
-  and `tests/policy-links.test.js`, with no design question left open, which is why it was not
-  delegated. The panel now shows `Terms · Privacy · Refund policy` under the scan section, opening in
-  a new tab with `rel="noopener noreferrer"`, and each link is a real `<a href>` so it is reachable by
-  keyboard.
-- The row is gated on `POLICY_BASE_URL` in `src/shared/policy-links.js`, which is empty on purpose:
+  `src/shared/links.js` (new), `src/sidepanel/sidepanel.html`, `sidepanel.css`, `sidepanel.js` and
+  `tests/links.test.js`, with no design question left open, which is why it was not delegated. The
+  panel now shows `Terms · Privacy · Refund policy` under the scan section, opening in a new tab with
+  `rel="noopener noreferrer"`, and each link is a real `<a href>` so it is reachable by keyboard.
+- The row is gated on `POLICY_BASE_URL` in `src/shared/links.js`, which is empty on purpose:
   `buildPolicyLinks('')` returns `null`, the row stays hidden, and the panel never offers a link to an
   unpublished page. Publishing `docs/` and setting that one constant is the whole switch. Because of
   that gate the rendered row cannot be seen in Chrome yet, so its visual check is still pending; the
-  URL building itself is covered by five tests.
-- Still missing in the panel: a way to reach the purchase page. The gate copy says only "Pro feature —
-  not unlocked yet", so a user who wants to buy has nowhere to go until `[CHECKOUT_URL]` exists. The
-  natural follow-up is a Buy link fed by the same module, hidden while the URL is empty.
+  URL building itself is covered by tests.
+- Buy path implemented 2026-12-13, same session and same route: the module was renamed to
+  `src/shared/links.js` because it now answers both questions, where the documents live and where the
+  purchase happens. The gate shows `Buy Pro — US$6, one-time` as a link inside its own paragraph, so
+  it appears exactly for someone who does not own Pro yet, and disappears with the gate once a key is
+  activated. `CHECKOUT_URL` is empty, so `buildCheckoutLink('')` returns `null` and the link stays
+  hidden.
+- `buildCheckoutLink` accepts only absolute `http:` and `https:` addresses and rejects anything else,
+  including `javascript:` and `data:` payloads, relative paths and plain text. That is deliberate: the
+  value goes straight into an `href`, so the shape is validated rather than trusted.
+- Both gates are now one edit away from working. The remaining work is external: publish `docs/` and
+  fill `POLICY_BASE_URL`, register with the payment provider and fill `CHECKOUT_URL`. Until then the
+  panel shows the gate text alone, which is the current, honest state. Test suite is 193 passing.
 
 ## Verification evidence
 
