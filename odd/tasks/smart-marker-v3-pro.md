@@ -136,12 +136,24 @@ reads the diff before committing.
   not to go lower.
 - **D4 — Chain strategy.** **RESOLVED 2026-12-10: `stacked-to-main`.** Phase A merges to trunk first;
   Phase B branches off Phase A and merges to trunk afterwards.
-- **D6 — Who sells and delivers the keys.** Open. Lemon Squeezy was ruled out on 2026-12-11: its own
-  docs announce a wind-down, with every store required to migrate by 2027-03-31, and new store
-  sign-ups closed on 2026-11-16. Its keys also need a network call to validate, which contradicts
-  D2. The remaining candidates are selling by hand — mint a token and email it — or a merchant of
-  record that is still operating, plus a webhook that mints. *Blocks V3-12 and key issuance, not the
-  verification module. The minting tool now exists: see `tools/issue-license.mjs`.*
+- **D6 — Who sells and delivers the keys.** Direction decided 2026-12-11: a merchant of record, because
+  the buyers are global and the seller lives in Colombia. Lemon Squeezy was ruled out (winding down,
+  closed to new sellers on 2026-11-16). Stripe does not open accounts for Colombian businesses.
+  **Dodo Payments is the first choice** (4% + 40¢ per US card transaction, +1.5% international, no
+  monthly fee, free payouts except US$5 under US$1,000), with Paddle as the fallback (5% + 50¢, no
+  international surcharge, bespoke pricing on request for products under US$10). Wompi, Bold and
+  Mercado Pago were ruled out because they charge in COP for local buyers.
+  - Dodo requirements found in its docs on 2026-12-11: an Individual account is accepted; a no-code
+    payment link exists (`https://checkout.dodopayments.com/buy/{product_id}`); verification needs a
+    **published website** showing pricing, Terms of Service, Privacy Policy, Refund and Cancellation
+    Policy and a contact route before the Product Information Form is submitted; KYC through Persona
+    with a government ID from an accepted country; bank account whose holder name matches the KYC
+    name; reviews usually take 24 to 72 business hours; payouts need a separate monitoring review.
+  - Not verified: that a Colombian ID is on Dodo's accepted list (eligibility follows the
+    ID-issuing country), and who processes refunds in practice once Dodo is the seller of record.
+  - Consequence still to apply: when the merchant of record is the seller, the "Who you are buying
+    from" section of `docs/terms.html` must be rewritten, and the buyer-facing refund duties are
+    governed first by the provider's policy.
 
 ## Progress
 
@@ -307,6 +319,14 @@ reads the diff before committing.
   export `PRODUCT_ID`, and a test asserts the product id duplication cannot drift. The tool warns
   loudly when the key path resolves inside the repository, and a new minimal `.gitignore` ignores
   `keys/` and `*.key` as a second layer.
+- Policy pages drafted 2026-12-11, written inline by the parent rather than delegated: the content
+  depends on facts already verified in this session, and the main risk was a writer inventing legal
+  claims. `docs/terms.html` (adapted to Colombian law), `docs/privacy.html` and
+  `docs/refund-policy.html`, all static, no scripts, with an HTML comment at the top of each saying
+  it is a draft and not legal advice. Open placeholders: `[DELIVERY TIME]` and `[TAX NOTE]` in the
+  terms, `[PAYMENT PROVIDER PRIVACY URL]` and `[RETENTION]` in the privacy policy. The point a lawyer
+  must confirm is marked in the terms and in the refund policy: whether the right to retract is lost
+  once the key has been activated.
 
 ## Verification evidence
 
