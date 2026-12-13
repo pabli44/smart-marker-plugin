@@ -354,6 +354,21 @@ reads the diff before committing.
   repository does not carry. Not changed: adding or removing a licence is the maintainer's decision.
 - **Open inconsistency:** `manifest.json`'s `description` is in Spanish while the store listing and
   the whole UI are in English. The store short description and the manifest description should agree.
+- MIT licence resolved 2026-12-13: `LICENSE` added at the repository root with the standard MIT text,
+  `Copyright (c) 2026 Pablo Velilla`. The README now points at the file instead of asserting the
+  licence in prose, and it states that MIT covers the source code while unlocking the scanner is a
+  separate purchase under the terms. The copyright line was chosen by the parent from the name
+  already public in the terms and the README; the maintainer can correct the year or the name.
+- **Terms discovery is the open gap, not the terms text.** The terms already say the version that
+  applies is the one published on the day the buyer paid, and that later changes apply to later
+  purchases only, so a repository update never changes what an existing buyer agreed to. What is
+  missing is the route by which a person actually reaches that text: the side panel has no link to
+  the terms (checked in `src/sidepanel/sidepanel.html`), the policy pages are not published, the
+  checkout page is not set up, and the store listing still carries `[TERMS_URL]`.
+- Plan for that gap, once the URLs exist: publish `docs/` at a stable URL, link the policies from the
+  Pro section of the side panel, link them from the listing, and confirm that the payment provider
+  shows or links the terms before payment, which is also one of its own onboarding requirements. Keep
+  each published version under its date so a buyer can still read the text they accepted.
 
 ## Verification evidence
 
