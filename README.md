@@ -43,17 +43,15 @@ still be wrong, so review the list before you confirm.
 
 ### How to buy and activate Pro
 
-1. Buy the licence at `[CHECKOUT_URL]`.
+1. Buy the licence at [paypal.me/PabloVelilla/6USD](https://paypal.me/PabloVelilla/6USD).
 2. You receive the licence key by email.
 3. Open the SmartMarker side panel, paste the key into the **License key** field and press
    **Activate**.
 
-Policies: [TERMS_URL] · [PRIVACY_URL] · [REFUND_URL]
-
 ### Who sells
 
 **Pablo Velilla**, an individual developer resident in Colombia — pablivg@gmail.com. The payment is
-processed by `[PAYMENT PROVIDER]`.
+processed by PayPal.
 
 ## 📋 Why SmartMarker?
 
