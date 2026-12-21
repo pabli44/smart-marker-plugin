@@ -3,15 +3,15 @@
 /**
  * Where the pages the extension links to are published.
  *
- * Both values are empty on purpose while the pages do not exist yet. Every link is built from them,
- * and an empty value yields `null`, which makes the side panel hide that link instead of pointing at
- * a dead address. Filling a constant and publishing the page is the entire switch.
+ * `POLICY_BASE_URL` stays empty on purpose while the policy pages are not published yet. Every link
+ * is built from it, and an empty value yields `null`, which makes the side panel hide that link
+ * instead of pointing at a dead address. Filling it and publishing the pages is the entire switch.
  *
  * - `POLICY_BASE_URL` — the published `docs/` folder, holding the terms, privacy and refund pages.
- * - `CHECKOUT_URL` — the payment page where the licence is bought.
+ * - `CHECKOUT_URL` — the PayPal payment link where the licence is bought.
  */
-export const POLICY_BASE_URL = '';
-export const CHECKOUT_URL = '';
+export const POLICY_BASE_URL = 'https://pabli44.github.io/smart-marker-plugin';
+export const CHECKOUT_URL = 'https://paypal.me/PabloVelilla/6USD';
 
 /**
  * Builds the three policy URLs from the base they are published under.

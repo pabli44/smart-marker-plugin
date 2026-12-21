@@ -35,7 +35,7 @@ const HIGHEST_IAT_KEY = 'licenseHighestIat';
  * private half must never be in this repository, in any form. Until it is replaced, every token
  * fails verification and the gate stays closed, which is the safe default.
  */
-const PUBLIC_KEY_PLACEHOLDER = 'REPLACE_WITH_THE_ED25519_PUBLIC_KEY_BASE64URL';
+const PUBLIC_KEY_PLACEHOLDER = 'HwqzmBnUYtJ-TkKuXTq7W83Qagx8Qn2UYU8-LpbSuA4';
 
 /** Product id every token for this extension must carry. */
 const PRODUCT_ID = 'smart-marker-pro';

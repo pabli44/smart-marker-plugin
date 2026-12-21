@@ -3,7 +3,7 @@
 Draft only. Nothing here is published. Replace every placeholder before submitting, and do not
 submit while any of them is still in place.
 
-Placeholders: `[CHECKOUT_URL]`, `[TERMS_URL]`, `[PRIVACY_URL]`, `[REFUND_URL]`, `[PAYMENT PROVIDER]`.
+Placeholders: `[TERMS_URL]`, `[PRIVACY_URL]`, `[REFUND_URL]`.
 
 ## Name
 
@@ -31,13 +31,13 @@ When you start a scan, the extension asks Chrome for temporary access to the sit
 
 BUYING AND ACTIVATING
 
-Buy the licence here: [CHECKOUT_URL]
+Buy the licence here: https://paypal.me/PabloVelilla/6USD
 
 You receive the licence key by email. Open the SmartMarker side panel, paste the key into the License key field and press Activate. The key is checked inside your own browser. There is no account, no login and no server to sign in to.
 
 WHO SELLS
 
-SmartMarker Pro is sold by Pablo Velilla, an individual developer resident in Colombia. Contact: pablivg@gmail.com. Google is not the seller of Pro and does not process the payment. The payment is processed by [PAYMENT PROVIDER].
+SmartMarker Pro is sold by Pablo Velilla, an individual developer resident in Colombia. Contact: pablivg@gmail.com. Google is not the seller of Pro and does not process the payment. The payment is processed by PayPal.
 
 TERMS AND REFUNDS
 
